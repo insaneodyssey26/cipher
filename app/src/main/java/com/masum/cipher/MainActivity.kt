@@ -126,6 +126,9 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var billingManager: com.masum.cipher.core.billing.BillingManager
 
+    @Inject
+    lateinit var sessionManager: com.masum.cipher.core.domain.SessionManager
+
     private val currentIntentFlow = MutableStateFlow<Intent?>(null)
     private val updateReady = MutableStateFlow(false)
 
@@ -137,6 +140,11 @@ class MainActivity : AppCompatActivity() {
         if (config != null) {
             applyOverrideConfiguration(config)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        sessionManager.refreshCurrentPeriodIfNeeded()
     }
 
     override fun onNewIntent(intent: Intent) {

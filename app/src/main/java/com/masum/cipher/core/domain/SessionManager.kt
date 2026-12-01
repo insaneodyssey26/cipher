@@ -19,4 +19,14 @@ class SessionManager @Inject constructor() {
         _selectedTimePeriod.value = period
         _selectedTimeRange.value = TimeRange.from(period, customStart, customEnd)
     }
+
+    fun refreshCurrentPeriodIfNeeded() {
+        val period = _selectedTimePeriod.value
+        if (period != TimePeriod.CUSTOM) {
+            val freshRange = TimeRange.from(period)
+            if (_selectedTimeRange.value != freshRange) {
+                _selectedTimeRange.value = freshRange
+            }
+        }
+    }
 }
