@@ -574,7 +574,7 @@ fun EditCategoryBudgetDialog(
                         }
                     },
                     label = { Text(stringResource(R.string.monthly_limit_label, currencySymbol)) },
-                    placeholder = { Text("e.g. 10000") },
+                    placeholder = { Text(stringResource(R.string.budget_amount_placeholder)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Number,

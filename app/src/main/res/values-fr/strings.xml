@@ -843,4 +843,17 @@
     <string name="accent_custom_low_contrast">Cette teinte peut être difficile à lire avec le thème actuel.</string>
     <string name="pro_gate_accent_custom_title">Couleur d\'accent personnalisée</string>
     <string name="pro_gate_accent_custom_desc">Composez n\'importe quelle teinte avec un sélecteur précis et un code hexadécimal.</string>
+    <string name="onboarding_auto_tracking_title">Activer le suivi automatique</string>
+    <string name="onboarding_auto_tracking_desc">Cipher a besoin d\'accéder aux SMS et aux notifications pour enregistrer automatiquement vos dépenses sur votre téléphone. Sans cela, vous devrez les saisir manuellement.</string>
+    <string name="onboarding_grant_permissions">Accorder les autorisations</string>
+    <string name="onboarding_enter_manually">Saisir manuellement</string>
+    <string name="onboarding_daily_alerts_title">Alertes quotidiennes de dépenses</string>
+    <string name="onboarding_daily_alerts_desc">Sans notifications, vous ne recevrez pas de résumés quotidiens ni d\'alertes de budget.</string>
+    <string name="onboarding_grant_permission">Accorder l\'autorisation</string>
+    <string name="onboarding_proceed_without_alerts">Continuer sans alertes</string>
+    <string name="currency_custom_code_label">Code (ex. BTC, AED)</string>
+    <string name="currency_custom_symbol_label">Symbole (ex. ₿, د.إ)</string>
+    <string name="currency_custom_name_label">Nom affiché (Optionnel)</string>
+    <string name="action_got_it">Compris</string>
+    <string name="budget_amount_placeholder">ex. 10000</string>
 </resources>

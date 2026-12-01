@@ -645,7 +645,7 @@ private fun CustomCurrencyCard(
             OutlinedTextField(
                 value = customCodeInput,
                 onValueChange = onCodeChange,
-                label = { Text("Code (e.g. BTC, AED)", fontSize = 12.sp) },
+                label = { Text(stringResource(R.string.currency_custom_code_label), fontSize = 12.sp) },
                 singleLine = true,
                 modifier = Modifier
                     .weight(1.2f)
@@ -664,7 +664,7 @@ private fun CustomCurrencyCard(
             OutlinedTextField(
                 value = customSymbolInput,
                 onValueChange = onSymbolChange,
-                label = { Text("Symbol (e.g. ₿, د.إ)", fontSize = 12.sp) },
+                label = { Text(stringResource(R.string.currency_custom_symbol_label), fontSize = 12.sp) },
                 singleLine = true,
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(12.dp),
@@ -683,7 +683,7 @@ private fun CustomCurrencyCard(
         OutlinedTextField(
             value = customNameInput,
             onValueChange = onNameChange,
-            label = { Text("Display Name (Optional)", fontSize = 12.sp) },
+            label = { Text(stringResource(R.string.currency_custom_name_label), fontSize = 12.sp) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),

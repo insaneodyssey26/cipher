@@ -2282,16 +2282,16 @@ private fun PermissionPage(onComplete: () -> Unit) {
     if (showSkipDialog) {
         AlertDialog(
             onDismissRequest = { showSkipDialog = false },
-            title = { Text("Enable Automatic Tracking", style = Typography.titleMedium.copy(fontFamily = Lato, fontWeight = FontWeight.Bold)) },
-            text = { Text("Cipher needs SMS and notification access to automatically save your spending on your phone. Without this, you'll need to enter expenses by hand.", style = Typography.bodyMedium.copy(fontFamily = Lato)) },
+            title = { Text(stringResource(R.string.onboarding_auto_tracking_title), style = Typography.titleMedium.copy(fontFamily = Lato, fontWeight = FontWeight.Bold)) },
+            text = { Text(stringResource(R.string.onboarding_auto_tracking_desc), style = Typography.bodyMedium.copy(fontFamily = Lato)) },
             confirmButton = {
                 Button(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showSkipDialog = false }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                    Text("Grant Permissions", color = MaterialTheme.colorScheme.onPrimary)
+                    Text(stringResource(R.string.onboarding_grant_permissions), color = MaterialTheme.colorScheme.onPrimary)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showSkipDialog = false; onComplete() }) {
-                    Text("Enter Manually", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.onboarding_enter_manually), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
             containerColor = MaterialTheme.colorScheme.surfaceVariant
@@ -2301,16 +2301,16 @@ private fun PermissionPage(onComplete: () -> Unit) {
     if (showPostNotifDialog) {
         AlertDialog(
             onDismissRequest = { showPostNotifDialog = false },
-            title = { Text("Daily Spending Alerts", style = Typography.titleMedium.copy(fontFamily = Lato, fontWeight = FontWeight.Bold)) },
-            text = { Text("Without notifications, you won't get helpful daily spending summaries or budget warnings.", style = Typography.bodyMedium.copy(fontFamily = Lato)) },
+            title = { Text(stringResource(R.string.onboarding_daily_alerts_title), style = Typography.titleMedium.copy(fontFamily = Lato, fontWeight = FontWeight.Bold)) },
+            text = { Text(stringResource(R.string.onboarding_daily_alerts_desc), style = Typography.bodyMedium.copy(fontFamily = Lato)) },
             confirmButton = {
                 Button(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showPostNotifDialog = false }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                    Text("Grant Permission", color = MaterialTheme.colorScheme.onPrimary)
+                    Text(stringResource(R.string.onboarding_grant_permission), color = MaterialTheme.colorScheme.onPrimary)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showPostNotifDialog = false; onComplete() }) {
-                    Text("Proceed Without Alerts", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.onboarding_proceed_without_alerts), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
             containerColor = MaterialTheme.colorScheme.surfaceVariant

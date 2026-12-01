@@ -843,4 +843,17 @@
     <string name="accent_custom_low_contrast">この色は現在のテーマでは読みにくい場合があります。</string>
     <string name="pro_gate_accent_custom_title">カスタムアクセントカラー</string>
     <string name="pro_gate_accent_custom_desc">精密なカラーピッカーと16進コードで好きな色を作れます。</string>
+    <string name="onboarding_auto_tracking_title">自動記録を有効にする</string>
+    <string name="onboarding_auto_tracking_desc">支出を端末に自動保存するには、SMSと通知へのアクセスが必要です。許可しない場合は手動で入力する必要があります。</string>
+    <string name="onboarding_grant_permissions">権限を許可</string>
+    <string name="onboarding_enter_manually">手動で入力</string>
+    <string name="onboarding_daily_alerts_title">毎日の支出アラート</string>
+    <string name="onboarding_daily_alerts_desc">通知を許可しない場合、毎日の支出サマリーや予算警告を受け取れません。</string>
+    <string name="onboarding_grant_permission">権限を許可</string>
+    <string name="onboarding_proceed_without_alerts">アラートなしで続行</string>
+    <string name="currency_custom_code_label">コード (例: BTC, AED)</string>
+    <string name="currency_custom_symbol_label">記号 (例: ₿, د.إ)</string>
+    <string name="currency_custom_name_label">表示名 (任意)</string>
+    <string name="action_got_it">了解</string>
+    <string name="budget_amount_placeholder">例: 10000</string>
 </resources>

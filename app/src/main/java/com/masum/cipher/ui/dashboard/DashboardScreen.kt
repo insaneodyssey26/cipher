@@ -1574,7 +1574,7 @@ private fun SpendingComparisonSheet(
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("Got it", style = Typography.titleMedium, color = MaterialTheme.colorScheme.onPrimary)
+                Text(stringResource(R.string.action_got_it), style = Typography.titleMedium, color = MaterialTheme.colorScheme.onPrimary)
             }
         }
     }

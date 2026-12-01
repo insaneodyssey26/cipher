@@ -845,4 +845,17 @@
     <string name="accent_custom_low_contrast">Dieser Farbton ist im aktuellen Design möglicherweise schwer lesbar.</string>
     <string name="pro_gate_accent_custom_title">Eigene Akzentfarbe</string>
     <string name="pro_gate_accent_custom_desc">Mische jeden Farbton mit einer präzisen Farbauswahl und Hex-Code.</string>
+    <string name="onboarding_auto_tracking_title">Automatische Erfassung aktivieren</string>
+    <string name="onboarding_auto_tracking_desc">Cipher benötigt SMS- und Benachrichtigungszugriff, um Ausgaben automatisch auf Ihrem Gerät zu speichern. Ohne diesen Zugriff müssen Sie Ausgaben manuell eingeben.</string>
+    <string name="onboarding_grant_permissions">Berechtigungen erteilen</string>
+    <string name="onboarding_enter_manually">Manuell eingeben</string>
+    <string name="onboarding_daily_alerts_title">Tägliche Ausgabenhinweise</string>
+    <string name="onboarding_daily_alerts_desc">Ohne Benachrichtigungen erhalten Sie keine täglichen Ausgabenübersichten oder Budgetwarnungen.</string>
+    <string name="onboarding_grant_permission">Berechtigung erteilen</string>
+    <string name="onboarding_proceed_without_alerts">Ohne Hinweise fortfahren</string>
+    <string name="currency_custom_code_label">Code (z. B. BTC, AED)</string>
+    <string name="currency_custom_symbol_label">Symbol (z. B. ₿, د.إ)</string>
+    <string name="currency_custom_name_label">Anzeigename (Optional)</string>
+    <string name="action_got_it">Verstanden</string>
+    <string name="budget_amount_placeholder">z. B. 10000</string>
 </resources>

@@ -889,4 +889,17 @@
     <string name="accent_custom_low_contrast">This shade may be hard to read on the current theme.</string>
     <string name="pro_gate_accent_custom_title">Custom Accent Color</string>
     <string name="pro_gate_accent_custom_desc">Mix any shade with a precise color picker and hex code.</string>
+    <string name="onboarding_auto_tracking_title">Enable Automatic Tracking</string>
+    <string name="onboarding_auto_tracking_desc">Cipher needs SMS and notification access to automatically save your spending on your phone. Without this, you\'ll need to enter expenses by hand.</string>
+    <string name="onboarding_grant_permissions">Grant Permissions</string>
+    <string name="onboarding_enter_manually">Enter Manually</string>
+    <string name="onboarding_daily_alerts_title">Daily Spending Alerts</string>
+    <string name="onboarding_daily_alerts_desc">Without notifications, you won\'t get helpful daily spending summaries or budget warnings.</string>
+    <string name="onboarding_grant_permission">Grant Permission</string>
+    <string name="onboarding_proceed_without_alerts">Proceed Without Alerts</string>
+    <string name="currency_custom_code_label">Code (e.g. BTC, AED)</string>
+    <string name="currency_custom_symbol_label">Symbol (e.g. ₿, د.إ)</string>
+    <string name="currency_custom_name_label">Display Name (Optional)</string>
+    <string name="action_got_it">Got it</string>
+    <string name="budget_amount_placeholder">e.g. 10000</string>
 </resources>

@@ -852,4 +852,17 @@
     <string name="accent_custom_low_contrast">यह रंग मौजूदा थीम पर पढ़ने में कठिन हो सकता है।</string>
     <string name="pro_gate_accent_custom_title">कस्टम एक्सेंट रंग</string>
     <string name="pro_gate_accent_custom_desc">सटीक कलर पिकर और हेक्स कोड से कोई भी रंग बनाएँ।</string>
+    <string name="onboarding_auto_tracking_title">स्वचालित ट्रैकिंग सक्षम करें</string>
+    <string name="onboarding_auto_tracking_desc">आपके फ़ोन पर खर्च स्वचालित रूप से सहेजने के लिए Cipher को SMS और नोटिफिकेशन एक्सेस की आवश्यकता है। इसके बिना आपको खर्च हाथ से दर्ज करने होंगे।</string>
+    <string name="onboarding_grant_permissions">अनुमतियां दें</string>
+    <string name="onboarding_enter_manually">मैन्युअल रूप से दर्ज करें</string>
+    <string name="onboarding_daily_alerts_title">दैनिक खर्च अलर्ट</string>
+    <string name="onboarding_daily_alerts_desc">नोटिफिकेशन के बिना आपको दैनिक खर्च सारांश या बजट चेतावनियां नहीं मिलेंगी।</string>
+    <string name="onboarding_grant_permission">अनुमति दें</string>
+    <string name="onboarding_proceed_without_alerts">अलर्ट के बिना आगे बढ़ें</string>
+    <string name="currency_custom_code_label">कोड (जैसे BTC, AED)</string>
+    <string name="currency_custom_symbol_label">प्रतीक (जैसे ₿, د.إ)</string>
+    <string name="currency_custom_name_label">प्रदर्शित नाम (वैकल्पिक)</string>
+    <string name="action_got_it">समझ गया</string>
+    <string name="budget_amount_placeholder">जैसे 10000</string>
 </resources>
