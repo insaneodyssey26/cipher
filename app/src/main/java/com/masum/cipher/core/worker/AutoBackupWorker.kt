@@ -79,6 +79,8 @@ class AutoBackupWorker(
             } else {
                 Result.retry()
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             e.printStackTrace()
             Result.retry()

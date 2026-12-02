@@ -408,7 +408,10 @@ fun CategoryDetailSheet(
                     )
                     Spacer(Modifier.height(14.dp))
                 }
-                items(topMerchants.size) { index ->
+                items(
+                    count = topMerchants.size,
+                    key = { index -> "merchant_${topMerchants[index].merchant}" }
+                ) { index ->
                     val m = topMerchants[index]
                     Column(
                         modifier = Modifier
@@ -472,7 +475,10 @@ fun CategoryDetailSheet(
                         modifier = Modifier.padding(top = 14.dp, bottom = 4.dp)
                     )
                 }
-                items(dayTxs.size) { i ->
+                items(
+                    count = dayTxs.size,
+                    key = { i -> dayTxs[i].id }
+                ) { i ->
                     val tx = dayTxs[i]
                     Row(
                         modifier = Modifier
