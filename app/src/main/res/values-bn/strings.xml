@@ -728,6 +728,12 @@
     <string name="notify_update_available_title">নতুন আপডেট উপলব্ধ</string>
     <string name="show_backup_password_prompt">সংরক্ষিত ব্যাকআপ পাসওয়ার্ড দেখতে আপনার পরিচয় নিশ্চিত করুন</string>
     <string name="show_backup_password_title">ব্যাকআপ পাসওয়ার্ড দেখুন</string>
+    <string name="whats_new_v661_backup_title">স্বয়ংক্রিয় ব্যাকআপ রিমাইন্ডার</string>
+    <string name="whats_new_v661_backup_desc">ব্যাকআপ পুনরুদ্ধারের পর Cipher এখন জিজ্ঞাসা করে আপনি স্বয়ংক্রিয় ব্যাকআপ আবার চালু করতে চান কিনা।</string>
+    <string name="whats_new_v661_fixes_title">সমাধান</string>
+    <string name="whats_new_v661_fixes_desc">মাস পরিবর্তন হলে ড্যাশবোর্ড এখন স্বয়ংক্রিয়ভাবে নতুন মাসে চলে যায়।</string>
+    <string name="whats_new_v661_polish_title">ভাষা ও পারফরম্যান্স</string>
+    <string name="whats_new_v661_polish_desc">সমর্থিত সব ভাষায় আরও স্ক্রিন অনুবাদ করা হয়েছে এবং সাধারণ পারফরম্যান্স উন্নত করা হয়েছে।</string>
     <string name="whats_new_v660_arrange_title">ইনসাইটস সাজান</string>
     <string name="whats_new_v660_arrange_desc">আপনার পছন্দমতো ক্রমে ইনসাইটস স্ক্রিনের বিভাগগুলো সাজান। উপরের তীর আইকনে ট্যাপ করুন বা কোনো বিভাগের শিরোনাম চেপে ধরুন।</string>
     <string name="whats_new_v660_color_title">কাস্টম অ্যাকসেন্ট রঙ</string>

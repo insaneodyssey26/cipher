@@ -721,6 +721,12 @@
     <string name="notify_update_available_title">Nueva actualización disponible</string>
     <string name="show_backup_password_prompt">Confirma que eres tú para ver la contraseña de copia guardada</string>
     <string name="show_backup_password_title">Mostrar contraseña de copia</string>
+    <string name="whats_new_v661_backup_title">Recordatorio de copia automática</string>
+    <string name="whats_new_v661_backup_desc">Después de restaurar una copia, Cipher ahora te pregunta si quieres volver a activar la copia automática.</string>
+    <string name="whats_new_v661_fixes_title">Correcciones</string>
+    <string name="whats_new_v661_fixes_desc">El panel ahora cambia automáticamente al nuevo mes cuando cambia el mes.</string>
+    <string name="whats_new_v661_polish_title">Idioma y rendimiento</string>
+    <string name="whats_new_v661_polish_desc">Se tradujeron más pantallas a todos los idiomas compatibles junto con mejoras generales de rendimiento.</string>
     <string name="whats_new_v660_arrange_title">Reorganizar Estadísticas</string>
     <string name="whats_new_v660_arrange_desc">Ordena las secciones en la pantalla de Estadísticas como prefieras. Toca el icono de flechas arriba o mantén presionado el título de una sección.</string>
     <string name="whats_new_v660_color_title">Color de acento personalizado</string>

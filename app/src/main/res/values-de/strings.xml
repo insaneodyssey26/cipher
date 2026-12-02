@@ -720,6 +720,12 @@
     <string name="notify_update_available_title">Neues Update verfügbar</string>
     <string name="show_backup_password_prompt">Bestätige deine Identität, um das gespeicherte Backup-Passwort anzuzeigen</string>
     <string name="show_backup_password_title">Backup-Passwort anzeigen</string>
+    <string name="whats_new_v661_backup_title">Auto-Backup-Erinnerung</string>
+    <string name="whats_new_v661_backup_desc">Nach dem Wiederherstellen eines Backups fragt Cipher jetzt, ob Sie das automatische Backup wieder einschalten möchten.</string>
+    <string name="whats_new_v661_fixes_title">Fehlerbehebungen</string>
+    <string name="whats_new_v661_fixes_desc">Das Dashboard wechselt bei einem Monatswechsel jetzt automatisch in den neuen Monat.</string>
+    <string name="whats_new_v661_polish_title">Sprache &amp; Leistung</string>
+    <string name="whats_new_v661_polish_desc">Weitere Bildschirme in alle unterstützten Sprachen übersetzt und allgemeine Leistungsverbesserungen vorgenommen.</string>
     <string name="whats_new_v660_arrange_title">Einblicke neu anordnen</string>
     <string name="whats_new_v660_arrange_desc">Ordnen Sie die Bereiche auf dem Einblicke-Bildschirm nach Ihren Wünschen an. Tippen Sie oben auf das Pfeilsymbol oder halten Sie einen Bereichstitel gedrückt.</string>
     <string name="whats_new_v660_color_title">Benutzerdefinierte Akzentfarbe</string>

@@ -407,6 +407,12 @@
     <string name="whats_new_header_title">Cipher Updates</string>
     <string name="whats_new_header_desc">Here is what changed across recent updates</string>
     <string name="whats_new_badge_latest">Latest</string>
+    <string name="whats_new_v661_backup_title">Auto-Backup Reminder</string>
+    <string name="whats_new_v661_backup_desc">After restoring a backup, Cipher now asks if you want to turn auto-backup back on.</string>
+    <string name="whats_new_v661_fixes_title">Fixes</string>
+    <string name="whats_new_v661_fixes_desc">The dashboard now switches to the new month automatically when the month changes.</string>
+    <string name="whats_new_v661_polish_title">Language &amp; Performance</string>
+    <string name="whats_new_v661_polish_desc">Translated more screens into all supported languages along with general performance improvements.</string>
     <string name="whats_new_v660_arrange_title">Rearrange Insights</string>
     <string name="whats_new_v660_arrange_desc">Put the sections on the Insights screen in the order you like. Tap the arrows icon at the top, or hold a section title.</string>
     <string name="whats_new_v660_color_title">Custom Accent Color</string>

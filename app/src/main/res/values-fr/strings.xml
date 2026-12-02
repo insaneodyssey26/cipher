@@ -718,6 +718,12 @@
     <string name="notify_update_available_title">Nouvelle mise à jour disponible</string>
     <string name="show_backup_password_prompt">Confirmez votre identité pour afficher le mot de passe de sauvegarde enregistré</string>
     <string name="show_backup_password_title">Afficher le mot de passe de sauvegarde</string>
+    <string name="whats_new_v661_backup_title">Rappel de sauvegarde automatique</string>
+    <string name="whats_new_v661_backup_desc">Après avoir restauré une sauvegarde, Cipher vous demande maintenant si vous souhaitez réactiver la sauvegarde automatique.</string>
+    <string name="whats_new_v661_fixes_title">Corrections</string>
+    <string name="whats_new_v661_fixes_desc">Le tableau de bord passe désormais automatiquement au nouveau mois lors du changement de mois.</string>
+    <string name="whats_new_v661_polish_title">Langue et performances</string>
+    <string name="whats_new_v661_polish_desc">Traduction de plus d\'écrans dans toutes les langues prises en charge et améliorations générales des performances.</string>
     <string name="whats_new_v660_arrange_title">Réorganiser les analyses</string>
     <string name="whats_new_v660_arrange_desc">Classez les sections de l\'écran Analyses dans l\'ordre que vous souhaitez. Touchez l\'icône des flèches en haut ou maintenez le titre d\'une section.</string>
     <string name="whats_new_v660_color_title">Couleur d\'accentuation personnalisée</string>

@@ -727,6 +727,12 @@
     <string name="notify_update_available_title">नया अपडेट उपलब्ध है</string>
     <string name="show_backup_password_prompt">सहेजा गया बैकअप पासवर्ड देखने के लिए अपनी पहचान की पुष्टि करें</string>
     <string name="show_backup_password_title">बैकअप पासवर्ड दिखाएँ</string>
+    <string name="whats_new_v661_backup_title">ऑटो-बैकअप रिमाइंडर</string>
+    <string name="whats_new_v661_backup_desc">बैकअप पुनर्स्थापित करने के बाद, Cipher अब पूछता है कि क्या आप ऑटो-बैकअप फिर से चालू करना चाहते हैं।</string>
+    <string name="whats_new_v661_fixes_title">सुधार</string>
+    <string name="whats_new_v661_fixes_desc">महीना बदलने पर डैशबोर्ड अब अपने आप नए महीने में बदल जाता है।</string>
+    <string name="whats_new_v661_polish_title">भाषा और प्रदर्शन</string>
+    <string name="whats_new_v661_polish_desc">सभी समर्थित भाषाओं में अधिक स्क्रीन का अनुवाद किया गया और सामान्य प्रदर्शन में सुधार किया गया।</string>
     <string name="whats_new_v660_arrange_title">इनसाइट्स व्यवस्थित करें</string>
     <string name="whats_new_v660_arrange_desc">इनसाइट्स स्क्रीन के अनुभागों को अपनी पसंद के क्रम में रखें। ऊपर तीर आइकन पर टैप करें या किसी अनुभाग के शीर्षक को दबाए रखें।</string>
     <string name="whats_new_v660_color_title">कस्टम एक्सेंट रंग</string>

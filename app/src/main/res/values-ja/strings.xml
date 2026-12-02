@@ -718,6 +718,12 @@
     <string name="notify_update_available_title">新しいアップデートがあります</string>
     <string name="show_backup_password_prompt">保存されているバックアップのパスワードを表示するには、本人確認を行ってください</string>
     <string name="show_backup_password_title">バックアップのパスワードを表示</string>
+    <string name="whats_new_v661_backup_title">自動バックアップのリマインダー</string>
+    <string name="whats_new_v661_backup_desc">バックアップを復元した後、自動バックアップを再度有効にするかどうかを確認するようになりました。</string>
+    <string name="whats_new_v661_fixes_title">修正</string>
+    <string name="whats_new_v661_fixes_desc">月が変わると、ダッシュボードが自動的に新しい月に切り替わるようになりました。</string>
+    <string name="whats_new_v661_polish_title">言語とパフォーマンス</string>
+    <string name="whats_new_v661_polish_desc">対応するすべての言語でより多くの画面を翻訳し、全体的なパフォーマンスを改善しました。</string>
     <string name="whats_new_v660_arrange_title">インサイトの並び替え</string>
     <string name="whats_new_v660_arrange_desc">インサイト画面のセクションを好みの順番に並べ替えられます。上部の矢印アイコンをタップするか、セクションタイトルを長押ししてください。</string>
     <string name="whats_new_v660_color_title">カスタムアクセントカラー</string>

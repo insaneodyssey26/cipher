@@ -1,5 +1,14 @@
 # Release Notes
 
+## [6.6.1]
+
+### Fixed
+- **Month Rollover**: The dashboard now automatically switches to the new month when you reopen the app after a month change instead of staying on the previous month's range.
+- **Full Localization**: Translated What's New entries and remaining onboarding and custom currency screens across all 8 supported languages.
+- **Performance & Reliability**: Added stable list keys in Category Details to reduce unnecessary redraws and fixed background auto-backup worker cancellation handling.
+
+---
+
 ## [6.6.0]
 
 ### New & Improved
