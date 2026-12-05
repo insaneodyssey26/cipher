@@ -1,8 +1,13 @@
 package com.masum.cipher.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import com.masum.cipher.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,58 +19,56 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.masum.cipher.ui.components.CipherSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.masum.cipher.R
 import com.masum.cipher.core.util.AppFormatters
 import com.masum.cipher.core.util.DateTimeUtils
 import com.masum.cipher.core.util.performVibrate
+import com.masum.cipher.ui.theme.DMSans
 import com.masum.cipher.ui.theme.EmeraldIncome
-import com.masum.cipher.ui.theme.Lato
 import com.masum.cipher.ui.theme.RoseExpense
-import com.masum.cipher.ui.theme.Typography
 import compose.icons.LucideIcons
 import compose.icons.lucideicons.Calendar
-import compose.icons.lucideicons.Check
-import compose.icons.lucideicons.Pencil
-import compose.icons.lucideicons.TrendingDown
-import compose.icons.lucideicons.TrendingUp
-import compose.icons.lucideicons.X
-import java.util.Date
+import compose.icons.lucideicons.ChevronRight
+import compose.icons.lucideicons.FileText
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,7 +82,10 @@ fun AdjustBalanceSheet(
     onConfirmAdjustment: (merchant: String, amount: Double, isIncome: Boolean, timestamp: Long, note: String?) -> Unit
 ) {
     val view = LocalView.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val focusManager = LocalFocusManager.current
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    val coroutineScope = rememberCoroutineScope()
+    val accent = MaterialTheme.colorScheme.primary
 
     val defaultOpeningName = stringResource(R.string.adjust_balance_opening_name)
     val defaultEntryName = stringResource(R.string.adjust_balance_entry_name)
@@ -87,11 +93,7 @@ fun AdjustBalanceSheet(
     var newBalanceInput by remember { mutableStateOf("") }
     var noteText by remember {
         mutableStateOf(
-            if (currentBalance == 0.0) {
-                defaultOpeningName
-            } else {
-                defaultEntryName
-            }
+            if (currentBalance == 0.0) defaultOpeningName else defaultEntryName
         )
     }
     var selectedTimestamp by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -99,12 +101,21 @@ fun AdjustBalanceSheet(
 
     val parsedNewBalance = newBalanceInput.replace(",", ".").toDoubleOrNull()
     val difference = parsedNewBalance?.let { it - currentBalance }
-    val isSuffix = AppFormatters.isSuffixCurrency(currencySymbol, locale)
+    val canSubmit = difference != null && kotlin.math.abs(difference) >= 0.01
+
+    val closeWithAnimation: () -> Unit = {
+        coroutineScope.launch {
+            sheetState.hide()
+        }.invokeOnCompletion {
+            if (!sheetState.isVisible) {
+                onDismiss()
+            }
+        }
+    }
 
     CipherSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceVariant
+        sheetState = sheetState
     ) {
         Column(
             modifier = Modifier
@@ -112,303 +123,190 @@ fun AdjustBalanceSheet(
                 .navigationBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = LucideIcons.Pencil,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-
-                    Column {
-                        Text(
-                            text = stringResource(R.string.adjust_balance_title),
-                            style = Typography.titleLarge.copy(
-                                fontFamily = Lato,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp
-                            ),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = stringResource(R.string.adjust_balance_subtitle),
-                            style = Typography.bodySmall.copy(fontSize = 11.5.sp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-
-                IconButton(
-                    onClick = {
-                        view.performVibrate(isHapticsEnabled, isLongPress = false)
-                        onDismiss()
-                    }
-                ) {
-                    Icon(
-                        imageVector = LucideIcons.X,
-                        contentDescription = stringResource(R.string.action_close),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.adjust_balance_title),
+                        style = TextStyle(fontFamily = DMSans, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, letterSpacing = (-0.4).sp),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "${stringResource(R.string.adjust_balance_current)}: ${AppFormatters.formatCurrency(currentBalance, currencySymbol, locale, decimals = 2)}",
+                        style = TextStyle(fontFamily = DMSans, fontSize = 13.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-            }
 
-            VaultCard(
-                modifier = Modifier.fillMaxWidth(),
-                backgroundColor = MaterialTheme.colorScheme.background.copy(alpha = 0.6f),
-                contentPadding = 14.dp
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.adjust_balance_current).uppercase(),
-                            style = Typography.labelSmall.copy(
-                                fontFamily = Lato,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 10.5.sp,
-                                letterSpacing = 1.sp
-                            ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = AppFormatters.formatCurrency(currentBalance, currencySymbol, locale, decimals = 2),
-                            style = Typography.titleLarge.copy(
-                                fontFamily = Lato,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 20.sp
-                            ),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-
-                    difference?.let { diff ->
-                        if (kotlin.math.abs(diff) >= 0.01) {
-                            val isIncome = diff > 0
-                            val diffColor = if (isIncome) EmeraldIncome else RoseExpense
-                            val diffIcon = if (isIncome) LucideIcons.TrendingUp else LucideIcons.TrendingDown
-                            val formattedDiff = AppFormatters.formatCurrency(kotlin.math.abs(diff), currencySymbol, locale, decimals = 2)
-
-                            Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(diffColor.copy(alpha = 0.12f))
-                                    .border(1.dp, diffColor.copy(alpha = 0.3f), RoundedCornerShape(20.dp))
-                                    .padding(horizontal = 10.dp, vertical = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = diffIcon,
-                                    contentDescription = null,
-                                    tint = diffColor,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                Text(
-                                    text = if (isIncome) "+$formattedDiff" else "-$formattedDiff",
-                                    style = Typography.labelSmall.copy(
-                                        fontFamily = Lato,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 11.sp
-                                    ),
-                                    color = diffColor
-                                )
-                            }
-                        }
-                    }
+                val activeDiff = difference?.takeIf { kotlin.math.abs(it) >= 0.01 }
+                var lastNonZeroDiff by remember { mutableStateOf<Double?>(null) }
+                if (activeDiff != null) {
+                    lastNonZeroDiff = activeDiff
                 }
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = stringResource(R.string.adjust_balance_new_label),
-                    style = Typography.labelMedium.copy(
-                        fontFamily = Lato,
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                val displayDiff = activeDiff ?: lastNonZeroDiff
+                val isIncome = (displayDiff ?: 0.0) > 0
+                val diffColor by animateColorAsState(
+                    targetValue = if (isIncome) EmeraldIncome else RoseExpense,
+                    animationSpec = tween(200),
+                    label = "deltaChipColor"
                 )
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.7f))
-                        .border(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f), RoundedCornerShape(14.dp))
-                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                AnimatedVisibility(
+                    visible = activeDiff != null,
+                    enter = fadeIn(tween(180)) + scaleIn(initialScale = 0.92f, animationSpec = tween(180)),
+                    exit = fadeOut(tween(120)) + scaleOut(targetScale = 0.92f, animationSpec = tween(120))
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth()
+                    val diffValue = displayDiff ?: 0.0
+                    val formattedDiff = AppFormatters.formatCurrency(kotlin.math.abs(diffValue), currencySymbol, locale, decimals = 2)
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(diffColor.copy(alpha = 0.12f))
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
-                        if (!isSuffix) {
-                            Text(
-                                text = currencySymbol,
-                                style = Typography.headlineSmall.copy(
-                                    fontFamily = Lato,
-                                    fontWeight = FontWeight.Bold
-                                ),
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-
-                        BasicTextField(
-                            value = newBalanceInput,
-                            onValueChange = { input ->
-                                val clean = input.filter { it.isDigit() || it == '.' || it == ',' }
-                                if (clean.count { it == '.' || it == ',' } <= 1) {
-                                    newBalanceInput = clean
-                                }
-                            },
-                            textStyle = Typography.headlineSmall.copy(
-                                fontFamily = Lato,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
+                        Text(
+                            text = if (isIncome) "+$formattedDiff" else "-$formattedDiff",
+                            style = TextStyle(
+                                fontFamily = DMSans,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 12.5.sp,
+                                fontFeatureSettings = "tnum"
                             ),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                            modifier = Modifier.weight(1f),
-                            decorationBox = { innerTextField ->
-                                if (newBalanceInput.isEmpty()) {
-                                    Text(
-                                        text = "0.00",
-                                        style = Typography.headlineSmall.copy(
-                                            fontFamily = Lato,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                                        )
-                                    )
-                                }
-                                innerTextField()
-                            }
+                            color = diffColor,
+                            maxLines = 1
                         )
-
-                        if (isSuffix) {
-                            Text(
-                                text = currencySymbol,
-                                style = Typography.headlineSmall.copy(
-                                    fontFamily = Lato,
-                                    fontWeight = FontWeight.Bold
-                                ),
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
                     }
                 }
             }
 
-            difference?.let { diff ->
+            Spacer(Modifier.height(18.dp))
+
+            FormHeroAmount(
+                value = newBalanceInput,
+                onValueChange = { input ->
+                    val clean = input.filter { it.isDigit() || it == '.' || it == ',' }
+                    if (clean.count { it == '.' || it == ',' } <= 1) {
+                        newBalanceInput = clean
+                    }
+                },
+                currencySymbol = currencySymbol,
+                accent = accent,
+                placeholder = "0.00",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() })
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            val feedbackPair = difference?.let { diff ->
                 val formattedDiff = AppFormatters.formatCurrency(kotlin.math.abs(diff), currencySymbol, locale, decimals = 2)
-                val (feedbackText, feedbackColor) = when {
+                when {
                     diff > 0.009 -> Pair(stringResource(R.string.adjust_balance_income_added, formattedDiff), EmeraldIncome)
                     diff < -0.009 -> Pair(stringResource(R.string.adjust_balance_expense_logged, formattedDiff), RoseExpense)
                     else -> Pair(stringResource(R.string.adjust_balance_no_change), MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-
-                Text(
-                    text = feedbackText,
-                    style = Typography.labelSmall.copy(
-                        fontFamily = Lato,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 11.5.sp
-                    ),
-                    color = feedbackColor
-                )
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = stringResource(R.string.adjust_balance_note_label),
-                    style = Typography.labelMedium.copy(
-                        fontFamily = Lato,
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.7f))
-                        .border(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
-                        .padding(horizontal = 14.dp, vertical = 12.dp)
-                ) {
-                    BasicTextField(
-                        value = noteText,
-                        onValueChange = { noteText = it },
-                        textStyle = Typography.bodyMedium.copy(
-                            color = MaterialTheme.colorScheme.onSurface
-                        ),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-
-            Row(
+            Text(
+                text = feedbackPair?.first ?: stringResource(R.string.adjust_balance_subtitle),
+                style = TextStyle(fontFamily = DMSans, fontWeight = FontWeight.Medium, fontSize = 12.5.sp),
+                color = feedbackPair?.second ?: MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.background.copy(alpha = 0.7f))
-                    .border(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
-                    .clickable {
+                    .padding(horizontal = 24.dp)
+            )
+
+            Spacer(Modifier.height(24.dp))
+
+            Column(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                FormGroup {
+                    FormRow {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Icon(
+                                imageVector = LucideIcons.FileText,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            BasicTextField(
+                                value = noteText,
+                                onValueChange = { noteText = it },
+                                textStyle = TextStyle(
+                                    fontFamily = DMSans,
+                                    fontWeight = FontWeight.Medium,
+                                    fontSize = 15.sp,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                ),
+                                cursorBrush = SolidColor(accent),
+                                singleLine = true,
+                                modifier = Modifier.weight(1f),
+                                decorationBox = { innerTextField ->
+                                    if (noteText.isEmpty()) {
+                                        Text(
+                                            text = stringResource(R.string.adjust_balance_note_label),
+                                            style = TextStyle(
+                                                fontFamily = DMSans,
+                                                fontSize = 15.sp,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                                            )
+                                        )
+                                    }
+                                    innerTextField()
+                                }
+                            )
+                        }
+                    }
+
+                    FormHairline()
+
+                    FormRow(onClick = {
                         view.performVibrate(isHapticsEnabled, isLongPress = false)
                         showDatePicker = true
+                    }) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Icon(
+                                    imageVector = LucideIcons.Calendar,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = AppFormatters.formatFullDate(selectedTimestamp, locale = locale),
+                                    style = TextStyle(fontFamily = DMSans, fontWeight = FontWeight.Medium, fontSize = 15.sp),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            Icon(
+                                imageVector = LucideIcons.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                     }
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = LucideIcons.Calendar,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = AppFormatters.formatFullDate(selectedTimestamp, locale = locale),
-                        style = Typography.bodyMedium.copy(
-                            fontFamily = Lato,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
                 }
-
-                Text(
-                    text = stringResource(R.string.custom_date_title),
-                    style = Typography.labelSmall.copy(
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                )
             }
 
             if (showDatePicker) {
@@ -419,7 +317,8 @@ fun AdjustBalanceSheet(
                     onDismissRequest = { showDatePicker = false },
                     confirmButton = {
                         TextButton(
-                            onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                            onClick = {
+                                AppHaptics.tick()
                                 datePickerState.selectedDateMillis?.let { pickedUtcMillis ->
                                     selectedTimestamp = DateTimeUtils.utcEpochMillisToLocalStartOfDay(pickedUtcMillis)
                                 }
@@ -431,7 +330,10 @@ fun AdjustBalanceSheet(
                     },
                     dismissButton = {
                         TextButton(
-                            onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showDatePicker = false }
+                            onClick = {
+                                AppHaptics.tick()
+                                showDatePicker = false
+                            }
                         ) {
                             Text(stringResource(R.string.cancel))
                         }
@@ -444,22 +346,20 @@ fun AdjustBalanceSheet(
                 }
             }
 
-            val canSubmit = difference != null && kotlin.math.abs(difference) >= 0.01
-
-            Button(
+            FormPrimaryButton(
+                text = stringResource(R.string.adjust_balance_action_save),
+                enabled = canSubmit,
+                accent = accent,
+                background = Color.Transparent,
                 onClick = {
-                    val diff = difference ?: return@Button
-                    if (kotlin.math.abs(diff) < 0.01) return@Button
+                    val diff = difference ?: return@FormPrimaryButton
+                    if (kotlin.math.abs(diff) < 0.01) return@FormPrimaryButton
 
                     view.performVibrate(isHapticsEnabled, isLongPress = true)
                     val isIncome = diff > 0
                     val absAmount = kotlin.math.abs(diff)
                     val merchant = noteText.ifBlank {
-                        if (isIncome) {
-                            defaultOpeningName
-                        } else {
-                            defaultEntryName
-                        }
+                        if (isIncome) defaultOpeningName else defaultEntryName
                     }
 
                     onConfirmAdjustment(
@@ -469,35 +369,9 @@ fun AdjustBalanceSheet(
                         selectedTimestamp,
                         noteText.ifBlank { null }
                     )
-                    onDismiss()
-                },
-                enabled = canSubmit,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                ),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp)
-            ) {
-                Icon(
-                    imageVector = LucideIcons.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.adjust_balance_action_save),
-                    style = Typography.labelLarge.copy(
-                        fontFamily = Lato,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp
-                    )
-                )
-            }
+                    closeWithAnimation()
+                }
+            )
         }
     }
 }

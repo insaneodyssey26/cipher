@@ -20,11 +20,13 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,7 +42,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -59,7 +60,9 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -71,8 +74,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -91,6 +99,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.masum.cipher.BuildConfig
 import com.masum.cipher.R
+import com.masum.cipher.ui.components.AppHaptics
 import com.masum.cipher.core.data.local.entity.CustomCategoryEntity
 import com.masum.cipher.core.data.local.entity.TransactionEntity
 import com.masum.cipher.core.data.local.pref.UserPreferences
@@ -117,7 +126,9 @@ import com.masum.cipher.ui.theme.Typography
 import compose.icons.LucideIcons
 import compose.icons.lucideicons.Activity
 import compose.icons.lucideicons.ArrowDown
+import compose.icons.lucideicons.ArrowDownLeft
 import compose.icons.lucideicons.ArrowUp
+import compose.icons.lucideicons.ArrowUpRight
 import compose.icons.lucideicons.BellRing
 import compose.icons.lucideicons.Calendar
 import compose.icons.lucideicons.Crown
@@ -151,8 +162,8 @@ fun DashboardScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val view = androidx.compose.ui.platform.LocalView.current
 
-    val isHapticsEnabled = settings?.isHapticsEnabled ?: true
-    val privacyMode = settings?.isPrivacyModeEnabled ?: false
+    val isHapticsEnabled = settings.isHapticsEnabled
+    val privacyMode = settings.isPrivacyModeEnabled
 
 
     var editingTransaction by remember { mutableStateOf<TransactionEntity?>(null) }
@@ -167,12 +178,12 @@ fun DashboardScreen(
     val coroutineScope = rememberCoroutineScope()
     
     val currentVersionCode = BuildConfig.VERSION_CODE
-    val lastSeenWhatsNewVersionCode = settings?.lastSeenWhatsNewVersionCode ?: 0
-    val shouldShowWhatsNew = settings != null && settings?.hasCompletedOnboarding == true && lastSeenWhatsNewVersionCode < currentVersionCode
+    val lastSeenWhatsNewVersionCode = settings.lastSeenWhatsNewVersionCode
+    val shouldShowWhatsNew = settings.hasCompletedOnboarding == true && lastSeenWhatsNewVersionCode < currentVersionCode
     var showWhatsNewSheet by remember { mutableStateOf(false) }
     var showLegacyMigrationDialog by remember { mutableStateOf(false) }
 
-    val shouldShowMigration = settings?.shouldShowMigrationBanner == true
+    val shouldShowMigration = settings.shouldShowMigrationBanner == true
 
     LaunchedEffect(shouldShowWhatsNew, shouldShowMigration) {
         if (shouldShowMigration) {
@@ -219,18 +230,22 @@ fun DashboardScreen(
         }
     }
     LaunchedEffect(settings) {
-        if (settings != null && !hasCheckedReview) {
+        if (!hasCheckedReview) {
             hasCheckedReview = true
             userPreferences.incrementAppLaunchCount()
-            val currentLaunchCount = settings!!.appLaunchCount + 1
+            val currentLaunchCount = settings.appLaunchCount + 1
             
-            if (currentLaunchCount >= settings!!.reviewPromptInterval && !settings!!.hasPromptedReview) {
+            if (currentLaunchCount >= settings.reviewPromptInterval && !settings.hasPromptedReview) {
                 showRatingDialog = true
             }
         }
     }
 
-    BackHandler(enabled = state.searchQuery.isNotEmpty()) {
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val isImeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+
+    BackHandler(enabled = state.searchQuery.isNotEmpty() && !isImeVisible) {
+        focusManager.clearFocus()
         viewModel.handleIntent(DashboardContract.Intent.SearchTransactions(""))
     }
 
@@ -253,8 +268,6 @@ fun DashboardScreen(
         animationSpec = spring(dampingRatio = 0.85f, stiffness = 300f),
         label = "MainCorner"
     )
-
-    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     
     val windowInfo = LocalWindowInfo.current
     val density = LocalDensity.current
@@ -455,7 +468,7 @@ fun DashboardScreen(
                     onOpenFilter = { showFilterSheet = true },
                     privacyMode = privacyMode,
                     isHapticsEnabled = isHapticsEnabled,
-                    isPro = (settings?.isPro == true) && (settings?.showProBadge != false),
+                    isPro = (settings.isPro == true) && (settings.showProBadge != false),
                     expenseComparisonPercent = state.expenseComparisonPercent,
                     onComparisonBadgeClick = { showComparisonExplanation = true },
                     onAdjustBalanceClick = { showAdjustBalanceSheet = true },
@@ -699,15 +712,15 @@ fun DashboardScreen(
                     onNavigateToPro()
                 }
             },
-            isPro = settings?.isPro == true
+            isPro = settings.isPro == true
         )
     }
 
     if (showLegacyMigrationDialog && shouldShowMigration) {
         val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
         com.masum.cipher.ui.pro.LegacyMigrationDialog(
-            isLifetime = settings?.proTier?.uppercase() == "LIFETIME",
-            licenseToken = settings?.proLicenseToken ?: settings?.proOrderId,
+            isLifetime = settings.proTier.uppercase() == "LIFETIME",
+            licenseToken = settings.proLicenseToken ?: settings.proOrderId,
             isDark = isDark,
             isHapticsEnabled = isHapticsEnabled,
             onRedeemClick = { selectedPlan ->
@@ -917,7 +930,7 @@ private fun LazyListScope.dashboardTransactionListContent(
     }
 
     if (state.transactions.isNotEmpty()) {
-        groupedTransactions.entries.forEachIndexed { groupIndex, (monthYear, transactions) ->
+        groupedTransactions.entries.forEachIndexed { groupIndex, [monthYear, transactions] ->
             item(key = "header_$monthYear") {
                 Text(
                     text = monthYear.uppercase(),
@@ -962,7 +975,7 @@ private fun LazyListScope.dashboardTransactionListContent(
                                         modifier = Modifier,
                                         showDivider = index < dayTxs.lastIndex,
                                         showDate = false,
-                                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); onTransactionClick(transaction) }
+                                        onClick = { AppHaptics.tick(); onTransactionClick(transaction) }
                                     )
                                 }
                             }
@@ -1267,7 +1280,7 @@ private fun SmartRulePromptDialogs(
             },
             confirmButton = {
                 Button(
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); onSaveMerchantRule(prompt.rawMerchant, prompt.newMerchant) },
+                    onClick = { AppHaptics.tick(); onSaveMerchantRule(prompt.rawMerchant, prompt.newMerchant) },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Text(stringResource(R.string.smart_rules_dialog_confirm), color = MaterialTheme.colorScheme.onSurface)
@@ -1303,7 +1316,7 @@ private fun SmartRulePromptDialogs(
             },
             confirmButton = {
                 Button(
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); onSaveCategoryRule(tx.merchant, tx.category) },
+                    onClick = { AppHaptics.tick(); onSaveCategoryRule(tx.merchant, tx.category) },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Text(stringResource(R.string.smart_rules_dialog_confirm), color = MaterialTheme.colorScheme.onSurface)
@@ -1333,7 +1346,9 @@ private fun SpendingComparisonSheet(
 ) {
     val view = androidx.compose.ui.platform.LocalView.current
     val coroutineScope = rememberCoroutineScope()
-    val comparisonSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val comparisonSheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden
+    )
     CipherSheet(
         onDismissRequest = onDismiss,
         sheetState = comparisonSheetState
@@ -1857,36 +1872,34 @@ private fun DashboardHero(
                         val enterAlpha = ((0.65f - scrollProgress) / 0.65f).coerceIn(0f, 1f)
                         val enterProgress = enterAlpha * enterAlpha * (3f - 2f * enterAlpha)
 
-                        Box(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .graphicsLayer {
                                     alpha = exitProgress
                                     translationX = -(1f - exitProgress) * 70.dp.toPx()
-                                }
-                                .background(
-                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                                    RoundedCornerShape(20.dp)
-                                )
-                                .border(
-                                    width = 0.8.dp,
-                                    brush = Brush.linearGradient(
-                                        listOf(
-                                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.20f),
-                                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)
-                                        )
-                                    ),
-                                    shape = RoundedCornerShape(20.dp)
-                                )
-                                .padding(vertical = 12.dp, horizontal = 16.dp)
+                                },
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            CashFlowSegmentBar(
-                                income = income,
-                                expense = expense,
-                                currencySymbol = currencySymbol,
-                                privacyMode = privacyMode,
-                                isCollapsed = false
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(0.6.dp)
+                                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
                             )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 4.dp)
+                            ) {
+                                CashFlowSegmentBar(
+                                    income = income,
+                                    expense = expense,
+                                    currencySymbol = currencySymbol,
+                                    privacyMode = privacyMode,
+                                    isCollapsed = false
+                                )
+                            }
                         }
 
                         Box(
@@ -1895,21 +1908,6 @@ private fun DashboardHero(
                                     alpha = enterProgress
                                     translationX = (1f - enterProgress) * 70.dp.toPx()
                                 }
-                                .background(
-                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-                                    RoundedCornerShape(16.dp)
-                                )
-                                .border(
-                                    width = 0.8.dp,
-                                    brush = Brush.linearGradient(
-                                        listOf(
-                                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.20f),
-                                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)
-                                        )
-                                    ),
-                                    shape = RoundedCornerShape(16.dp)
-                                )
-                                .padding(vertical = 7.dp, horizontal = 12.dp)
                         ) {
                             CashFlowSegmentBar(
                                 income = income,
@@ -1932,7 +1930,7 @@ private fun DashboardHero(
                     val gapBetween = 16.dp.roundToPx()
                     val maxSafeCollapsedWidth = (constraints.maxWidth - balanceVisualCollapsedWidth - gapBetween).coerceAtLeast(100)
                     val collapsedStatsConstraints = looseConstraints.copy(
-                        minWidth = (maxSafeCollapsedWidth * 0.85f).toInt(),
+                        minWidth = 0,
                         maxWidth = maxSafeCollapsedWidth
                     )
                     val collapsedStatsPlaceable = measurables[3].measure(collapsedStatsConstraints)
@@ -2105,7 +2103,7 @@ private fun DashboardHero(
                         
                         if (textFieldValue.text.isNotEmpty()) {
                             Spacer(modifier = Modifier.width(4.dp))
-                            IconButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); 
+                            IconButton(onClick = { AppHaptics.tick() 
                                 textFieldValue = androidx.compose.ui.text.input.TextFieldValue("")
                                 onSearchQueryChanged("") 
                                 focusManager.clearFocus()
@@ -2572,177 +2570,213 @@ private fun CashFlowSegmentBar(
     isCollapsed: Boolean
 ) {
     val locale = LocalLocale.current.platformLocale
-    val total = income + expense
-    val incomeFraction = if (total > 0) (income / total).toFloat() else 0.5f
-    
-    val animatedIncomeRatio by animateFloatAsState(
-        targetValue = incomeFraction,
-        animationSpec = spring(dampingRatio = 0.75f, stiffness = 150f),
-        label = "incomeRatio"
-    )
-    val barHeight = if (isCollapsed) 4.dp else 8.dp
+    val maxFlow = maxOf(income, expense, 0.0)
+    val incomeFraction = if (maxFlow > 0.0) (income / maxFlow).toFloat().coerceIn(0f, 1f) else 0f
+    val expenseFraction = if (maxFlow > 0.0) (expense / maxFlow).toFloat().coerceIn(0f, 1f) else 0f
 
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
+    val animatedIncomeBarState = animateFloatAsState(
+        targetValue = incomeFraction,
+        animationSpec = spring(dampingRatio = 0.85f, stiffness = 240f),
+        label = "incomeBar"
+    )
+    val animatedExpenseBarState = animateFloatAsState(
+        targetValue = expenseFraction,
+        animationSpec = spring(dampingRatio = 0.85f, stiffness = 240f),
+        label = "expenseBar"
+    )
+
+    val formattedIncome = AppFormatters.formatCompactCurrency(income, currencySymbol, locale)
+    val formattedExpense = AppFormatters.formatCompactCurrency(expense, currencySymbol, locale)
+
+    val labelSize = if (isCollapsed) 10.sp else 11.5.sp
+    val amountSize = if (isCollapsed) 13.5.sp else 16.sp
+    val barHeight = if (isCollapsed) 2.dp else 2.5.dp
+    val dividerPadding = if (isCollapsed) 10.dp else 14.dp
+    val columnSpacing = if (isCollapsed) 2.dp else 3.dp
+
+    val dividerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
+    val density = LocalDensity.current
+    val dividerDashEffect = remember(density) {
+        with(density) {
+            PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx()), 0f)
+        }
+    }
+
+    Row(
+        modifier = (if (isCollapsed) Modifier else Modifier.fillMaxWidth())
+            .height(IntrinsicSize.Min),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = if (isCollapsed) 5.dp else 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .weight(1f, fill = !isCollapsed)
+                .padding(end = dividerPadding),
+            verticalArrangement = Arrangement.spacedBy(columnSpacing)
         ) {
+            if (!isCollapsed) {
+                Text(
+                    text = stringResource(R.string.income),
+                    style = TextStyle(
+                        fontFamily = DMSans,
+                        fontSize = labelSize,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+            }
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f, fill = false)
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(if (isCollapsed) 17.dp else 18.dp)
-                        .background(EmeraldIncome.copy(alpha = 0.15f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
+                if (isCollapsed) {
                     Icon(
-                        imageVector = LucideIcons.ArrowDown,
-                        contentDescription = null,
+                        imageVector = LucideIcons.ArrowDownLeft,
+                        contentDescription = stringResource(R.string.income),
                         tint = EmeraldIncome,
-                        modifier = Modifier.size(if (isCollapsed) 11.5.dp else 12.dp)
+                        modifier = Modifier.size(12.dp)
                     )
                 }
-                
-                if (!isCollapsed) {
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.income).uppercase(),
-                        style = Typography.labelSmall.copy(
-                            fontFamily = Lato,
-                            fontSize = 9.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 0.8.sp
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1
-                    )
-                }
-                
-                Spacer(Modifier.width(if (isCollapsed) 4.dp else 6.dp))
-                val formattedIncome = AppFormatters.formatCompactCurrency(income, currencySymbol, locale)
                 AnimatedContent(
                     targetState = if (privacyMode) "••••" else formattedIncome,
-                    transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(250)) },
-                    label = "income_fade"
+                    transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(220)) },
+                    label = if (isCollapsed) "collapsed_income_fade" else "income_fade"
                 ) { targetText ->
                     Text(
                         text = targetText,
-                        style = Typography.titleMedium.copy(
-                            fontFamily = Lato,
-                            fontSize = if (isCollapsed) 14.sp else 15.5.sp,
+                        style = TextStyle(
+                            fontFamily = DMSans,
+                            fontSize = amountSize,
                             fontWeight = FontWeight.SemiBold,
-                            letterSpacing = (-0.2).sp
+                            letterSpacing = (-0.3).sp,
+                            fontFeatureSettings = "tnum"
                         ),
-                        color = EmeraldIncome,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
             }
 
-            Spacer(Modifier.width(8.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f, fill = false)
-            ) {
-                val formattedExpense = AppFormatters.formatCompactCurrency(expense, currencySymbol, locale)
-                AnimatedContent(
-                    targetState = if (privacyMode) "••••" else formattedExpense,
-                    transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(250)) },
-                    label = "expense_fade"
-                ) { targetText ->
-                    Text(
-                        text = targetText,
-                        style = Typography.titleMedium.copy(
-                            fontFamily = Lato,
-                            fontSize = if (isCollapsed) 14.sp else 15.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = (-0.2).sp
-                        ),
-                        color = RoseExpense,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                
-                if (!isCollapsed) {
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.expense).uppercase(),
-                        style = Typography.labelSmall.copy(
-                            fontFamily = Lato,
-                            fontSize = 9.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 0.8.sp
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1
-                    )
-                }
-                
-                Spacer(Modifier.width(if (isCollapsed) 4.dp else 6.dp))
-                Box(
-                    modifier = Modifier
-                        .size(if (isCollapsed) 17.dp else 18.dp)
-                        .background(RoseExpense.copy(alpha = 0.15f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = LucideIcons.ArrowUp,
-                        contentDescription = null,
-                        tint = RoseExpense,
-                        modifier = Modifier.size(if (isCollapsed) 11.5.dp else 12.dp)
-                    )
-                }
+            if (!isCollapsed) {
+                Spacer(Modifier.height(1.dp))
             }
+
+            Box(
+                modifier = Modifier
+                    .then(if (isCollapsed) Modifier.widthIn(min = 38.dp) else Modifier.fillMaxWidth())
+                    .height(barHeight)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+                    .drawBehind {
+                        val fraction = animatedIncomeBarState.value
+                        if (fraction > 0.005f) {
+                            val barW = size.width * fraction.coerceAtLeast(0.06f)
+                            val r = size.height / 2f
+                            drawRoundRect(
+                                color = EmeraldIncome,
+                                size = Size(barW, size.height),
+                                cornerRadius = CornerRadius(r, r)
+                            )
+                        }
+                    }
+            )
         }
 
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(barHeight)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-        ) {
-            if (total > 0) {
-                Row(modifier = Modifier.fillMaxSize()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .weight(animatedIncomeRatio.coerceAtLeast(0.01f))
-                            .clip(CircleShape)
-                            .background(
-                                Brush.horizontalGradient(
-                                    colors = listOf(EmeraldIncome.copy(alpha = 0.7f), EmeraldIncome)
-                                )
-                            )
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .weight((1f - animatedIncomeRatio).coerceAtLeast(0.01f))
-                            .clip(CircleShape)
-                            .background(
-                                Brush.horizontalGradient(
-                                    colors = listOf(RoseExpense, RoseExpense.copy(alpha = 0.7f))
-                                )
-                            )
+                .width(1.dp)
+                .fillMaxHeight()
+                .padding(vertical = 2.dp)
+                .drawBehind {
+                    drawLine(
+                        color = dividerColor,
+                        start = Offset(size.width / 2f, 0f),
+                        end = Offset(size.width / 2f, size.height),
+                        strokeWidth = 0.8.dp.toPx(),
+                        pathEffect = dividerDashEffect
                     )
                 }
-            } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+        )
+
+        Column(
+            modifier = Modifier
+                .weight(1f, fill = !isCollapsed)
+                .padding(start = dividerPadding),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(columnSpacing)
+        ) {
+            if (!isCollapsed) {
+                Text(
+                    text = stringResource(R.string.expense),
+                    style = TextStyle(
+                        fontFamily = DMSans,
+                        fontSize = labelSize,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
                 )
             }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (isCollapsed) {
+                    Icon(
+                        imageVector = LucideIcons.ArrowUpRight,
+                        contentDescription = stringResource(R.string.expense),
+                        tint = RoseExpense,
+                        modifier = Modifier.size(12.dp)
+                    )
+                }
+                AnimatedContent(
+                    targetState = if (privacyMode) "••••" else formattedExpense,
+                    transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(220)) },
+                    label = if (isCollapsed) "collapsed_expense_fade" else "expense_fade"
+                ) { targetText ->
+                    Text(
+                        text = targetText,
+                        style = TextStyle(
+                            fontFamily = DMSans,
+                            fontSize = amountSize,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = (-0.3).sp,
+                            fontFeatureSettings = "tnum"
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            if (!isCollapsed) {
+                Spacer(Modifier.height(1.dp))
+            }
+
+            Box(
+                modifier = Modifier
+                    .then(if (isCollapsed) Modifier.widthIn(min = 38.dp) else Modifier.fillMaxWidth())
+                    .height(barHeight)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+                    .drawBehind {
+                        val fraction = animatedExpenseBarState.value
+                        if (fraction > 0.005f) {
+                            val barW = size.width * fraction.coerceAtLeast(0.06f)
+                            val r = size.height / 2f
+                            drawRoundRect(
+                                color = RoseExpense,
+                                topLeft = Offset(size.width - barW, 0f),
+                                size = Size(barW, size.height),
+                                cornerRadius = CornerRadius(r, r)
+                            )
+                        }
+                    }
+            )
         }
     }
 }
