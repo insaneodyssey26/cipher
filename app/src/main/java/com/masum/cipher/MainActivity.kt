@@ -39,7 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -338,8 +338,33 @@ class MainActivity : AppCompatActivity() {
                             }
                         }
 
-                        val isTopLevel = currentRoute in listOf("dashboard", "insights", "split_expenses", "settings")
+                        val topLevelRoutes = setOf("dashboard", "insights", "split_expenses", "settings")
+                        val isTopLevel = currentRoute in topLevelRoutes
                         val modalRoutes = setOf("create_debt", "edit_debt/{debtId}", "create_goal", "edit_goal/{goalId}")
+
+                        val resolvePopEnter: androidx.compose.animation.AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>.() -> androidx.compose.animation.EnterTransition = {
+                            val targetRoute = targetState.destination.route
+                            val initialRoute = initialState.destination.route
+                            if (initialRoute in modalRoutes) {
+                                fadeIn(tween(250)) + scaleIn(initialScale = 0.96f, animationSpec = tween(300, easing = FastOutSlowInEasing))
+                            } else if (targetRoute in topLevelRoutes && initialRoute in topLevelRoutes) {
+                                fadeIn(tween(300)) + scaleIn(initialScale = 0.95f, animationSpec = tween(300, easing = FastOutSlowInEasing))
+                            } else {
+                                slideInHorizontally(initialOffsetX = { -(it * 0.25f).toInt() }, animationSpec = tween(300, easing = FastOutSlowInEasing)) + fadeIn(tween(300))
+                            }
+                        }
+
+                        val resolvePopExit: androidx.compose.animation.AnimatedContentTransitionScope<androidx.navigation.NavBackStackEntry>.() -> androidx.compose.animation.ExitTransition = {
+                            val targetRoute = targetState.destination.route
+                            val initialRoute = initialState.destination.route
+                            if (initialRoute in modalRoutes) {
+                                slideOutVertically(targetOffsetY = { it }, animationSpec = tween(300, easing = FastOutSlowInEasing)) + fadeOut(tween(300))
+                            } else if (targetRoute in topLevelRoutes && initialRoute in topLevelRoutes) {
+                                fadeOut(tween(300)) + scaleOut(targetScale = 1.05f, animationSpec = tween(300, easing = FastOutSlowInEasing))
+                            } else {
+                                slideOutHorizontally(targetOffsetX = { (it * 0.25f).toInt() }, animationSpec = tween(300, easing = FastOutSlowInEasing)) + fadeOut(tween(300))
+                            }
+                        }
 
                         NavHost(
                             navController = navController,
@@ -349,7 +374,7 @@ class MainActivity : AppCompatActivity() {
                                 val initialRoute = initialState.destination.route
                                 if (targetRoute in modalRoutes) {
                                     slideInVertically(initialOffsetY = { it }, animationSpec = tween(350, easing = FastOutSlowInEasing)) + fadeIn(tween(300))
-                                } else if (targetRoute in listOf("dashboard", "insights", "split_expenses", "settings") && initialRoute in listOf("dashboard", "insights", "split_expenses", "settings")) {
+                                } else if (targetRoute in topLevelRoutes && initialRoute in topLevelRoutes) {
                                     fadeIn(tween(300)) + scaleIn(initialScale = 0.95f, animationSpec = tween(300, easing = FastOutSlowInEasing))
                                 } else {
                                     slideInHorizontally(initialOffsetX = { (it * 0.25f).toInt() }, animationSpec = tween(300, easing = FastOutSlowInEasing)) + fadeIn(tween(300))
@@ -360,34 +385,16 @@ class MainActivity : AppCompatActivity() {
                                 val initialRoute = initialState.destination.route
                                 if (targetRoute in modalRoutes) {
                                     fadeOut(tween(250)) + scaleOut(targetScale = 0.96f, animationSpec = tween(300, easing = FastOutSlowInEasing))
-                                } else if (targetRoute in listOf("dashboard", "insights", "split_expenses", "settings") && initialRoute in listOf("dashboard", "insights", "split_expenses", "settings")) {
+                                } else if (targetRoute in topLevelRoutes && initialRoute in topLevelRoutes) {
                                     fadeOut(tween(300)) + scaleOut(targetScale = 1.05f, animationSpec = tween(300, easing = FastOutSlowInEasing))
                                 } else {
                                     slideOutHorizontally(targetOffsetX = { -(it * 0.25f).toInt() }, animationSpec = tween(300, easing = FastOutSlowInEasing)) + fadeOut(tween(300))
                                 }
                             },
-                            popEnterTransition = { 
-                                val targetRoute = targetState.destination.route
-                                val initialRoute = initialState.destination.route
-                                if (initialRoute in modalRoutes) {
-                                    fadeIn(tween(250)) + scaleIn(initialScale = 0.96f, animationSpec = tween(300, easing = FastOutSlowInEasing))
-                                } else if (targetRoute in listOf("dashboard", "insights", "split_expenses", "settings") && initialRoute in listOf("dashboard", "insights", "split_expenses", "settings")) {
-                                    fadeIn(tween(300)) + scaleIn(initialScale = 0.95f, animationSpec = tween(300, easing = FastOutSlowInEasing))
-                                } else {
-                                    slideInHorizontally(initialOffsetX = { -(it * 0.25f).toInt() }, animationSpec = tween(300, easing = FastOutSlowInEasing)) + fadeIn(tween(300))
-                                }
-                            },
-                            popExitTransition = { 
-                                val targetRoute = targetState.destination.route
-                                val initialRoute = initialState.destination.route
-                                if (initialRoute in modalRoutes) {
-                                    slideOutVertically(targetOffsetY = { it }, animationSpec = tween(300, easing = FastOutSlowInEasing)) + fadeOut(tween(300))
-                                } else if (targetRoute in listOf("dashboard", "insights", "split_expenses", "settings") && initialRoute in listOf("dashboard", "insights", "split_expenses", "settings")) {
-                                    fadeOut(tween(300)) + scaleOut(targetScale = 1.05f, animationSpec = tween(300, easing = FastOutSlowInEasing))
-                                } else {
-                                    slideOutHorizontally(targetOffsetX = { (it * 0.25f).toInt() }, animationSpec = tween(300, easing = FastOutSlowInEasing)) + fadeOut(tween(300))
-                                }
-                            }
+                            popEnterTransition = resolvePopEnter,
+                            popExitTransition = resolvePopExit,
+                            predictivePopEnterTransition = { _ -> resolvePopEnter() },
+                            predictivePopExitTransition = { _ -> resolvePopExit() }
                         ) {
                             composable("dashboard") {
                                 val viewModel: DashboardViewModel = hiltViewModel()
@@ -618,19 +625,7 @@ class MainActivity : AppCompatActivity() {
                                 )
                             }
                             composable(
-                                route = "create_goal",
-                                enterTransition = {
-                                    slideInVertically(initialOffsetY = { it }, animationSpec = tween(350, easing = FastOutSlowInEasing)) + fadeIn(tween(300))
-                                },
-                                exitTransition = {
-                                    slideOutVertically(targetOffsetY = { it }, animationSpec = tween(300, easing = FastOutSlowInEasing)) + fadeOut(tween(300))
-                                },
-                                popEnterTransition = {
-                                    fadeIn(tween(300))
-                                },
-                                popExitTransition = {
-                                    slideOutVertically(targetOffsetY = { it }, animationSpec = tween(300, easing = FastOutSlowInEasing)) + fadeOut(tween(300))
-                                }
+                                route = "create_goal"
                             ) {
                                 val viewModel: GoalsViewModel = hiltViewModel()
                                 val goalsState by viewModel.state.collectAsStateWithLifecycle()
@@ -661,19 +656,7 @@ class MainActivity : AppCompatActivity() {
                             }
                             composable(
                                 route = "edit_goal/{goalId}",
-                                arguments = listOf(navArgument("goalId") { type = NavType.LongType }),
-                                enterTransition = {
-                                    slideInVertically(initialOffsetY = { it }, animationSpec = tween(350, easing = FastOutSlowInEasing)) + fadeIn(tween(300))
-                                },
-                                exitTransition = {
-                                    slideOutVertically(targetOffsetY = { it }, animationSpec = tween(300, easing = FastOutSlowInEasing)) + fadeOut(tween(300))
-                                },
-                                popEnterTransition = {
-                                    fadeIn(tween(300))
-                                },
-                                popExitTransition = {
-                                    slideOutVertically(targetOffsetY = { it }, animationSpec = tween(300, easing = FastOutSlowInEasing)) + fadeOut(tween(300))
-                                }
+                                arguments = listOf(navArgument("goalId") { type = NavType.LongType })
                             ) { backStackEntry ->
                                 val goalId = backStackEntry.arguments?.getLong("goalId") ?: 0L
                                 val viewModel: GoalsViewModel = hiltViewModel()
@@ -713,19 +696,7 @@ class MainActivity : AppCompatActivity() {
                                 }
                             }
                             composable(
-                                route = "create_debt",
-                                enterTransition = {
-                                    slideInVertically(initialOffsetY = { it }, animationSpec = tween(350, easing = FastOutSlowInEasing)) + fadeIn(tween(300))
-                                },
-                                exitTransition = {
-                                    slideOutVertically(targetOffsetY = { it }, animationSpec = tween(300, easing = FastOutSlowInEasing)) + fadeOut(tween(300))
-                                },
-                                popEnterTransition = {
-                                    fadeIn(tween(300))
-                                },
-                                popExitTransition = {
-                                    slideOutVertically(targetOffsetY = { it }, animationSpec = tween(300, easing = FastOutSlowInEasing)) + fadeOut(tween(300))
-                                }
+                                route = "create_debt"
                             ) {
                                 val viewModel: DebtsViewModel = hiltViewModel()
                                 val debtsState by viewModel.state.collectAsStateWithLifecycle()
@@ -757,19 +728,7 @@ class MainActivity : AppCompatActivity() {
                             }
                             composable(
                                 route = "edit_debt/{debtId}",
-                                arguments = listOf(navArgument("debtId") { type = NavType.LongType }),
-                                enterTransition = {
-                                    slideInVertically(initialOffsetY = { it }, animationSpec = tween(350, easing = FastOutSlowInEasing)) + fadeIn(tween(300))
-                                },
-                                exitTransition = {
-                                    slideOutVertically(targetOffsetY = { it }, animationSpec = tween(300, easing = FastOutSlowInEasing)) + fadeOut(tween(300))
-                                },
-                                popEnterTransition = {
-                                    fadeIn(tween(300))
-                                },
-                                popExitTransition = {
-                                    slideOutVertically(targetOffsetY = { it }, animationSpec = tween(300, easing = FastOutSlowInEasing)) + fadeOut(tween(300))
-                                }
+                                arguments = listOf(navArgument("debtId") { type = NavType.LongType })
                             ) { backStackEntry ->
                                 val debtId = backStackEntry.arguments?.getLong("debtId") ?: 0L
                                 val viewModel: DebtsViewModel = hiltViewModel()

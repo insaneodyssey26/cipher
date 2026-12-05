@@ -24,11 +24,14 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -38,14 +41,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -57,6 +56,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.activity.compose.BackHandler
@@ -81,6 +81,7 @@ import com.masum.cipher.core.data.local.entity.MerchantAliasEntity
 import com.masum.cipher.core.domain.model.CategoryColorRegistry
 import com.masum.cipher.core.domain.model.CategoryHelper
 import com.masum.cipher.core.util.performVibrate
+import com.masum.cipher.ui.components.AppHaptics
 import com.masum.cipher.ui.components.VaultCard
 import com.masum.cipher.ui.theme.DMSans
 import com.masum.cipher.ui.theme.Lato
@@ -98,8 +99,8 @@ import compose.icons.lucideicons.X
 import com.masum.cipher.ui.components.ProFeatureGateSheet
 import com.masum.cipher.ui.components.ProFeaturePerk
 import compose.icons.lucideicons.Sparkles
+import kotlin.math.abs
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SmartRulesScreen(
     viewModel: SmartRulesViewModel,
@@ -176,7 +177,7 @@ fun SmartRulesScreen(
 
     Scaffold(
         modifier = Modifier.ambientBackdrop(),
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = Color.Transparent,
         snackbarHost = {
             SnackbarHost(
                 hostState = snackbarHostState,
@@ -195,7 +196,20 @@ fun SmartRulesScreen(
                                 .padding(end = 8.dp),
                             contentAlignment = Alignment.CenterStart
                         ) {
-                            if (state.searchQuery.isEmpty()) {
+                            val searchFieldState = rememberTextFieldState(state.searchQuery)
+                            LaunchedEffect(searchFieldState) {
+                                snapshotFlow { searchFieldState.text.toString() }.collect { query ->
+                                    if (query != state.searchQuery) {
+                                        viewModel.handleIntent(SmartRulesContract.Intent.SetSearchQuery(query))
+                                    }
+                                }
+                            }
+                            LaunchedEffect(state.searchQuery) {
+                                if (state.searchQuery.isEmpty() && searchFieldState.text.isNotEmpty()) {
+                                    searchFieldState.clearText()
+                                }
+                            }
+                            if (searchFieldState.text.isEmpty()) {
                                 Text(
                                     text = stringResource(R.string.smart_rules_search_hint),
                                     style = Typography.bodyMedium.copy(fontSize = 15.sp),
@@ -203,9 +217,8 @@ fun SmartRulesScreen(
                                 )
                             }
                             BasicTextField(
-                                value = state.searchQuery,
-                                onValueChange = { viewModel.handleIntent(SmartRulesContract.Intent.SetSearchQuery(it)) },
-                                singleLine = true,
+                                state = searchFieldState,
+                                lineLimits = TextFieldLineLimits.SingleLine,
                                 textStyle = Typography.bodyMedium.copy(
                                     fontSize = 15.sp,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -271,7 +284,7 @@ fun SmartRulesScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = androidx.compose.ui.graphics.Color.Transparent
+                    containerColor = Color.Transparent
                 )
             )
         },
@@ -316,7 +329,7 @@ fun SmartRulesScreen(
                 listOf(
                     Triple(0, stringResource(R.string.smart_rules_tab_categories), LucideIcons.Tag),
                     Triple(1, stringResource(R.string.smart_rules_tab_merchants), LucideIcons.Store)
-                ).forEach { (index, title, icon) ->
+                ).forEach { [index, title, icon] ->
                     val selected = pagerState.currentPage == index
                     Row(
                         modifier = Modifier
@@ -345,7 +358,7 @@ fun SmartRulesScreen(
                         Text(
                             text = title,
                             style = androidx.compose.ui.text.TextStyle(
-                                fontFamily = com.masum.cipher.ui.theme.DMSans,
+                                fontFamily = DMSans,
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                                 fontSize = 13.sp
                             ),
@@ -450,7 +463,11 @@ fun SmartRulesScreen(
                                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                items(categoryRules, key = { it.merchantName }) { rule ->
+                                items(
+                                    items = categoryRules,
+                                    key = { it.merchantName },
+                                    contentType = { "category_rule" }
+                                ) { rule ->
                                     val originalIndex = state.categoryRules.indexOfFirst { it.merchantName.equals(rule.merchantName, ignoreCase = true) }
                                     val isPaused = !state.isPro && originalIndex >= 3
                                     CategoryRuleItem(
@@ -504,7 +521,11 @@ fun SmartRulesScreen(
                                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                items(merchantRules, key = { it.rawName }) { alias ->
+                                items(
+                                    items = merchantRules,
+                                    key = { it.rawName },
+                                    contentType = { "merchant_rule" }
+                                ) { alias ->
                                     val originalIndex = state.merchantRules.indexOfFirst { it.rawName.equals(alias.rawName, ignoreCase = true) }
                                     val isPaused = !state.isPro && originalIndex >= 3
                                     MerchantRuleItem(
@@ -727,7 +748,7 @@ private fun MerchantRuleItem(
     }
     val accentColor = remember(alias.cleanName) {
         val hash = alias.cleanName.trim().lowercase().hashCode()
-        val colorHex = CategoryColorRegistry.COLORS[Math.abs(hash) % CategoryColorRegistry.COLORS.size]
+        val colorHex = CategoryColorRegistry.COLORS[abs(hash) % CategoryColorRegistry.COLORS.size]
         Color(colorHex)
     }
 
@@ -859,7 +880,6 @@ private fun MerchantRuleItem(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CategoryRuleEditDialog(
     initialMerchant: String,
@@ -923,26 +943,20 @@ private fun CategoryRuleEditDialog(
                         }
                     )
                     
-                    MaterialTheme(
-                        colorScheme = MaterialTheme.colorScheme.copy(
-                            surface = MaterialTheme.colorScheme.surfaceVariant
-                        )
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false },
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier
+                            .exposedDropdownSize()
+                            .border(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+                                shape = RoundedCornerShape(16.dp)
+                            )
+                            .padding(4.dp)
                     ) {
-                        ExposedDropdownMenu(
-                            expanded = expanded,
-                            onDismissRequest = { expanded = false },
-                            modifier = Modifier
-                                .background(
-                                    color = MaterialTheme.colorScheme.surfaceVariant,
-                                    shape = RoundedCornerShape(16.dp)
-                                )
-                                .border(
-                                    width = 1.dp,
-                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-                                    shape = RoundedCornerShape(16.dp)
-                                )
-                                .padding(4.dp)
-                        ) {
                             val allCategories = remember(customCategories) {
                                 CategoryHelper.getAllCategories(customCategories, includeIncome = false)
                             }
@@ -977,7 +991,7 @@ private fun CategoryRuleEditDialog(
                                             }
                                         }
                                     },
-                                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                                    onClick = { AppHaptics.tick()
                                         selectedCategory = cat
                                         expanded = false
                                     },
@@ -1001,14 +1015,13 @@ private fun CategoryRuleEditDialog(
                                         .clip(RoundedCornerShape(12.dp))
                                 )
                             }
-                        }
                     }
                 }
             }
         },
         confirmButton = {
             Button(
-                onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); 
+                onClick = { AppHaptics.tick()
                     if (merchantName.isNotBlank()) {
                         onSave(merchantName, selectedCategory.name)
                     }
@@ -1071,7 +1084,7 @@ private fun MerchantRuleEditDialog(
         },
         confirmButton = {
             Button(
-                onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); 
+                onClick = { AppHaptics.tick()
                     if (rawMerchant.isNotBlank() && cleanMerchant.isNotBlank()) {
                         onSave(rawMerchant, cleanMerchant)
                     }
