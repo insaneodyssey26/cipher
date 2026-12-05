@@ -89,7 +89,7 @@ class TransactionNotificationService : NotificationListenerService() {
                     val pm = packageManager
                     val appInfo = pm.getApplicationInfo(packageName, 0)
                     pm.getApplicationLabel(appInfo).toString()
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     null
                 }
 

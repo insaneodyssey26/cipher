@@ -412,7 +412,7 @@ class BillingManager @Inject constructor(
                 withContext(Dispatchers.Main) {
                     onComplete(true)
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 withContext(Dispatchers.Main) {
                     onComplete(false)
                 }

@@ -4,6 +4,8 @@ package com.masum.cipher.ui.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import com.masum.cipher.core.util.AppFormatters
+import kotlin.math.abs
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -207,7 +209,7 @@ class BudgetWidget : GlanceAppWidget() {
                         )
                     } else {
                         Text(
-                            text = com.masum.cipher.core.util.AppFormatters.formatCompactCurrency(spent, currencySymbol),
+                            text = AppFormatters.formatCompactCurrency(spent, currencySymbol),
                             style = TextStyle(
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold,
@@ -216,7 +218,7 @@ class BudgetWidget : GlanceAppWidget() {
                         )
                         Spacer(GlanceModifier.height(1.dp))
                         Text(
-                            text = "spent of ${com.masum.cipher.core.util.AppFormatters.formatCompactCurrency(budget, currencySymbol)}",
+                            text = "spent of ${AppFormatters.formatCompactCurrency(budget, currencySymbol)}",
                             style = TextStyle(
                                 fontSize = 9.5.sp,
                                 color = WidgetColors.TextMuted
@@ -231,7 +233,7 @@ class BudgetWidget : GlanceAppWidget() {
                         )
                         Spacer(GlanceModifier.height(6.dp))
                         Text(
-                            text = if (overBudget) "Over by ${com.masum.cipher.core.util.AppFormatters.formatCompactCurrency(kotlin.math.abs(remaining), currencySymbol)}" else "${com.masum.cipher.core.util.AppFormatters.formatCompactCurrency(remaining, currencySymbol)} remaining",
+                            text = if (overBudget) "Over by ${AppFormatters.formatCompactCurrency(abs(remaining), currencySymbol)}" else "${AppFormatters.formatCompactCurrency(remaining, currencySymbol)} remaining",
                             style = TextStyle(
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,

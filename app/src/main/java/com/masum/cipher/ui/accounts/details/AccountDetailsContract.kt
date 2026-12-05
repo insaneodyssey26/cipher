@@ -1,5 +1,6 @@
 package com.masum.cipher.ui.accounts.details
 
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.masum.cipher.R
@@ -70,8 +71,8 @@ object AccountDetailsContract {
         data object DismissTransferSheet : Intent
         data object OpenExportSheet : Intent
         data object DismissExportSheet : Intent
-        data class ExportCsv(val uri: android.net.Uri) : Intent
-        data class ExportPdf(val uri: android.net.Uri) : Intent
+        data class ExportCsv(val uri: Uri) : Intent
+        data class ExportPdf(val uri: Uri) : Intent
         data object OpenProGate : Intent
         data object DismissProGate : Intent
         data class TransferFunds(

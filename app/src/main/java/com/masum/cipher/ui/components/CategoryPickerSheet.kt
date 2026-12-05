@@ -30,7 +30,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.masum.cipher.ui.components.CipherSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -55,7 +56,7 @@ import compose.icons.lucideicons.Check
 import compose.icons.lucideicons.Plus
 import compose.icons.lucideicons.X
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryPickerSheet(
     selectedCategory: CategoryItem,
@@ -68,7 +69,7 @@ fun CategoryPickerSheet(
     onDismiss: () -> Unit
 ) {
     val view = LocalView.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 
     val allCategories = remember(customCategories, isIncome) {
         CategoryHelper.getAllCategories(customCategories, includeIncome = isIncome)

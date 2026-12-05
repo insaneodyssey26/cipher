@@ -7,7 +7,7 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -51,7 +51,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -70,7 +69,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -114,7 +112,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.masum.cipher.R
-import androidx.compose.ui.draw.drawBehind
+import com.masum.cipher.ui.components.AppHaptics
 import com.masum.cipher.core.data.local.pref.AccentColor
 import com.masum.cipher.core.data.local.pref.AppTheme
 import com.masum.cipher.core.domain.model.AppCurrency
@@ -130,8 +128,6 @@ import com.masum.cipher.ui.theme.Typography
 import compose.icons.LucideIcons
 import compose.icons.lucideicons.ArrowLeft
 import compose.icons.lucideicons.ArrowRight
-import compose.icons.lucideicons.BellRing
-import compose.icons.lucideicons.Bot
 import compose.icons.lucideicons.ChartBar
 import compose.icons.lucideicons.Check
 import compose.icons.lucideicons.ChevronDown
@@ -139,15 +135,12 @@ import compose.icons.lucideicons.Crown
 import compose.icons.lucideicons.Globe
 import compose.icons.lucideicons.Lock
 import compose.icons.lucideicons.Moon
-import compose.icons.lucideicons.MousePointer
 import compose.icons.lucideicons.Plus
 import compose.icons.lucideicons.Search
 import compose.icons.lucideicons.ShieldCheck
-import compose.icons.lucideicons.ShoppingBag
 import compose.icons.lucideicons.Sparkles
 import compose.icons.lucideicons.Sun
 import compose.icons.lucideicons.SunMoon
-import compose.icons.lucideicons.Utensils
 import compose.icons.lucideicons.Wallet
 import compose.icons.lucideicons.X
 import compose.icons.lucideicons.Zap
@@ -389,7 +382,7 @@ fun OnboardingScreen(
             },
             confirmButton = {
                 Button(
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { AppHaptics.tick()
                         showPostRestoreAutoBackupDialog = false
                         onComplete()
                     },
@@ -400,7 +393,7 @@ fun OnboardingScreen(
             },
             dismissButton = {
                 TextButton(
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { AppHaptics.tick()
                         showPostRestoreAutoBackupDialog = false
                         onComplete()
                     }
@@ -995,7 +988,7 @@ private fun ThemeSelectionPage(
                                 Triple(AppTheme.SYSTEM, stringResource(R.string.onboarding_theme_mode_system), LucideIcons.SunMoon),
                                 Triple(AppTheme.LIGHT, stringResource(R.string.onboarding_theme_mode_light), LucideIcons.Sun),
                                 Triple(AppTheme.DARK, stringResource(R.string.onboarding_theme_mode_dark), LucideIcons.Moon)
-                            ).forEach { (theme, label, icon) ->
+                            ).forEach { [theme, label, icon] ->
                                 val isSelected = selectedTheme == theme
                                 val interactionSource = remember { MutableInteractionSource() }
                                 val isPressed by interactionSource.collectIsPressedAsState()
@@ -2005,7 +1998,7 @@ private fun CurrencySelectionPage(
                                     .clickable(
                                         interactionSource = remember { MutableInteractionSource() },
                                         indication = null,
-                                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); searchQuery = "" }
+                                        onClick = { AppHaptics.tick(); searchQuery = "" }
                                     )
                             )
                         }
@@ -2250,7 +2243,7 @@ private fun PermissionPage(onComplete: () -> Unit) {
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    TextButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showTour = true }) {
+                    TextButton(onClick = { AppHaptics.tick(); showTour = true }) {
                         Text(
                             text = stringResource(R.string.onboarding_take_tour),
                             style = Typography.labelMedium.copy(fontFamily = Lato, fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
@@ -2285,12 +2278,12 @@ private fun PermissionPage(onComplete: () -> Unit) {
             title = { Text(stringResource(R.string.onboarding_auto_tracking_title), style = Typography.titleMedium.copy(fontFamily = Lato, fontWeight = FontWeight.Bold)) },
             text = { Text(stringResource(R.string.onboarding_auto_tracking_desc), style = Typography.bodyMedium.copy(fontFamily = Lato)) },
             confirmButton = {
-                Button(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showSkipDialog = false }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
+                Button(onClick = { AppHaptics.tick(); showSkipDialog = false }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
                     Text(stringResource(R.string.onboarding_grant_permissions), color = MaterialTheme.colorScheme.onPrimary)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showSkipDialog = false; onComplete() }) {
+                TextButton(onClick = { AppHaptics.tick(); showSkipDialog = false; onComplete() }) {
                     Text(stringResource(R.string.onboarding_enter_manually), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
@@ -2304,12 +2297,12 @@ private fun PermissionPage(onComplete: () -> Unit) {
             title = { Text(stringResource(R.string.onboarding_daily_alerts_title), style = Typography.titleMedium.copy(fontFamily = Lato, fontWeight = FontWeight.Bold)) },
             text = { Text(stringResource(R.string.onboarding_daily_alerts_desc), style = Typography.bodyMedium.copy(fontFamily = Lato)) },
             confirmButton = {
-                Button(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showPostNotifDialog = false }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
+                Button(onClick = { AppHaptics.tick(); showPostNotifDialog = false }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
                     Text(stringResource(R.string.onboarding_grant_permission), color = MaterialTheme.colorScheme.onPrimary)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showPostNotifDialog = false; onComplete() }) {
+                TextButton(onClick = { AppHaptics.tick(); showPostNotifDialog = false; onComplete() }) {
                     Text(stringResource(R.string.onboarding_proceed_without_alerts), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
@@ -2796,7 +2789,7 @@ private fun AppTourDialog(onDismiss: () -> Unit) {
 
                 PrimaryActionButton(
                     label = if (pagerState.currentPage == 2) "Got It" else "Next",
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { AppHaptics.tick()
                         if (pagerState.currentPage < 2) {
                             coroutineScope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                         } else {

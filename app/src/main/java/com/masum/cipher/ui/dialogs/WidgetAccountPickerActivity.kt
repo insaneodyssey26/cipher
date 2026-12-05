@@ -27,6 +27,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -97,8 +99,8 @@ class WidgetAccountPickerActivity : ComponentActivity() {
             var currentAccountId by remember { mutableStateOf<Long?>(-1L) }
             var isHapticsEnabled by remember { mutableStateOf(true) }
             var themeMode by remember { mutableStateOf(AppTheme.SYSTEM) }
-            var accentColorHex by remember { mutableStateOf(0xFF4F46E5) }
-            var fontScale by remember { mutableStateOf(1.0f) }
+            var accentColorHex by remember { mutableLongStateOf(0xFF4F46E5) }
+            var fontScale by remember { mutableFloatStateOf(1.0f) }
             val scope = rememberCoroutineScope()
 
             LaunchedEffect(Unit) {

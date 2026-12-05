@@ -93,7 +93,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
             scope.launch {
                 val accountsList = try {
                     accountRepository.getAllAccountsFlow().first()
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     emptyList()
                 }
 

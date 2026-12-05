@@ -58,7 +58,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -88,7 +88,6 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -122,7 +121,6 @@ import com.masum.cipher.ui.theme.EmeraldIncome
 import com.masum.cipher.ui.theme.Lato
 import com.masum.cipher.ui.theme.RoseExpense
 import com.masum.cipher.ui.theme.Typography
-import com.masum.cipher.ui.theme.White10
 import compose.icons.LucideIcons
 import compose.icons.lucideicons.Bell
 import compose.icons.lucideicons.Calculator
@@ -138,12 +136,12 @@ import compose.icons.lucideicons.Users
 import compose.icons.lucideicons.Wallet
 import compose.icons.lucideicons.X
 import kotlinx.coroutines.delay
-import java.util.Date
 import java.util.Locale
 
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionDetailsSheet(
     transaction: TransactionEntity,
@@ -219,7 +217,7 @@ fun TransactionDetailsSheet(
         }
     }
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val view = LocalView.current
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -884,7 +882,7 @@ fun TransactionDetailsSheet(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
                 TextButton(
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { AppHaptics.tick()
                         datePickerState.selectedDateMillis?.let { pickedUtcMillis ->
                             selectedTimestamp = DateTimeUtils.utcEpochMillisToLocalStartOfDay(pickedUtcMillis)
                         }
@@ -895,7 +893,7 @@ fun TransactionDetailsSheet(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showDatePicker = false }) {
+                TextButton(onClick = { AppHaptics.tick(); showDatePicker = false }) {
                     Text(stringResource(R.string.action_cancel))
                 }
             }
@@ -1327,7 +1325,7 @@ private fun OriginalMessageDialog(
         }
     }
 
-    val dm = com.masum.cipher.ui.theme.DMSans
+    val dm = DMSans
     val sourceAccent = if (sourceInfo.isAppNotification) MaterialTheme.colorScheme.primary else EmeraldIncome
     val badgeText = if (sourceInfo.sourceName == "App Notification" || sourceInfo.sourceName == "Bank SMS" || sourceInfo.sourceName == "UPI Notification") {
         sourceInfo.sourceName

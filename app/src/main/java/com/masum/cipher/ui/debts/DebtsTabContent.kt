@@ -61,10 +61,7 @@ import androidx.compose.ui.text.TextStyle
 import com.masum.cipher.ui.theme.EmeraldIncome
 import com.masum.cipher.ui.theme.Lato
 import com.masum.cipher.ui.theme.RoseExpense
-import com.masum.cipher.ui.theme.Typography
 import compose.icons.LucideIcons
-import compose.icons.lucideicons.ArrowDownLeft
-import compose.icons.lucideicons.ArrowUpRight
 import compose.icons.lucideicons.Plus
 import compose.icons.lucideicons.Users
 
@@ -304,7 +301,7 @@ fun DebtsTabContent(
                     DebtFilterTab.ACTIVE to "${stringResource(R.string.debt_active_badge)} $activeCount",
                     DebtFilterTab.SETTLED to "${stringResource(R.string.debt_settled_badge)} $settledCount",
                     DebtFilterTab.ALL to "${stringResource(R.string.all_records)} $allCount"
-                ).forEach { (tab, label) ->
+                ).forEach { [tab, label] ->
                     FormSelectableChip(
                         label = label,
                         selected = state.filterTab == tab,
@@ -326,7 +323,7 @@ fun DebtsTabContent(
                     null to "All Types",
                     DebtType.LENT to stringResource(R.string.debt_type_lent_short),
                     DebtType.BORROWED to stringResource(R.string.debt_type_borrowed_short)
-                ).forEach { (type, label) ->
+                ).forEach { [type, label] ->
                     FormSelectableChip(
                         label = label,
                         selected = state.typeFilter == type,

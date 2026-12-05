@@ -15,7 +15,6 @@ enum class HapticIntensity {
 }
 
 fun View.performVibrate(isHapticsEnabled: Boolean, isLongPress: Boolean = false) {
-    if (!isHapticsEnabled) return
     performHaptic(isHapticsEnabled, if (isLongPress) HapticIntensity.HEAVY else HapticIntensity.LIGHT)
 }
 

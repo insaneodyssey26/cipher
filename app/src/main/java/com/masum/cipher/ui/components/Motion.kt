@@ -13,9 +13,12 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -23,7 +26,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -45,10 +50,10 @@ fun AnimatedNumberTicker(
     value: Double,
     modifier: Modifier = Modifier,
     prefix: String = "",
-    textStyle: androidx.compose.ui.text.TextStyle,
-    color: androidx.compose.ui.graphics.Color = textStyle.color
+    textStyle: TextStyle,
+    color: Color = textStyle.color
 ) {
-    var oldValue by remember { androidx.compose.runtime.mutableDoubleStateOf(value) }
+    var oldValue by remember { mutableDoubleStateOf(value) }
     val isCountingUp = value >= oldValue
     LaunchedEffect(value) { oldValue = value }
 
@@ -61,7 +66,7 @@ fun AnimatedNumberTicker(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (prefix.isNotEmpty()) {
-            androidx.compose.material3.Text(
+            Text(
                 text = prefix,
                 style = tabularStyle,
                 color = color
@@ -70,7 +75,7 @@ fun AnimatedNumberTicker(
         
         formattedString.forEachIndexed { index, char ->
             val distFromEnd = formattedString.length - index
-            androidx.compose.runtime.key(distFromEnd) {
+            key(distFromEnd) {
                 if (char.isDigit()) {
                     AnimatedDigit(
                         digit = char,
@@ -79,7 +84,7 @@ fun AnimatedNumberTicker(
                         color = color
                     )
                 } else {
-                    androidx.compose.material3.Text(
+                    Text(
                         text = char.toString(),
                         style = tabularStyle,
                         color = color
@@ -94,8 +99,8 @@ fun AnimatedNumberTicker(
 private fun AnimatedDigit(
     digit: Char,
     isCountingUp: Boolean,
-    textStyle: androidx.compose.ui.text.TextStyle,
-    color: androidx.compose.ui.graphics.Color
+    textStyle: TextStyle,
+    color: Color
 ) {
     Box(modifier = Modifier.clipToBounds(), contentAlignment = Alignment.Center) {
         AnimatedContent(
@@ -111,7 +116,7 @@ private fun AnimatedDigit(
             },
             label = "DigitTumbler"
         ) { targetDigit ->
-            androidx.compose.material3.Text(
+            Text(
                 text = targetDigit.toString(),
                 style = textStyle,
                 color = color,

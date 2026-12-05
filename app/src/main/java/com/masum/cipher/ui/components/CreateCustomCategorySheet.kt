@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,7 +47,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -80,12 +82,11 @@ fun CreateCustomCategorySheet(
     onDeleteCategory: ((CustomCategoryEntity) -> Unit)? = null
 ) {
     val view = LocalView.current
-    val configuration = LocalConfiguration.current
-    val screenHeight = configuration.screenHeightDp.dp
+    val screenHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
 
     var categoryName by remember { mutableStateOf(existingCategory?.name ?: "") }
     var selectedIconName by remember { mutableStateOf(existingCategory?.iconName ?: "ShoppingBag") }
-    var selectedColorHex by remember { mutableStateOf(existingCategory?.colorHex ?: CategoryColorRegistry.COLORS.first()) }
+    var selectedColorHex by remember { mutableLongStateOf(existingCategory?.colorHex ?: CategoryColorRegistry.COLORS.first()) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
@@ -362,7 +363,7 @@ fun CreateCustomCategorySheet(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            rowIcons.forEach { (iconKey, iconVector) ->
+                            rowIcons.forEach { [iconKey, iconVector] ->
                                 val isSelected = iconKey == selectedIconName
                                 Box(
                                     modifier = Modifier

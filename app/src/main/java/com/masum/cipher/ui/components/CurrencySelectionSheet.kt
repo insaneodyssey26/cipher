@@ -43,7 +43,8 @@ import com.masum.cipher.ui.components.CipherSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -96,7 +97,7 @@ fun CurrencySelectionDialog(
 ) {
     val view = LocalView.current
     val focusManager = LocalFocusManager.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 
     var searchQuery by remember { mutableStateOf("") }
     var showCustomCreator by remember { mutableStateOf(false) }
@@ -732,7 +733,7 @@ private fun CustomCurrencyCard(
         Spacer(modifier = Modifier.height(14.dp))
 
         Button(
-            onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+            onClick = { com.masum.cipher.ui.components.AppHaptics.tick()
                 if (isValid) {
                     onApply(finalCode, finalSymbol)
                 }

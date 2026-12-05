@@ -738,7 +738,6 @@ fun PeakHoursChart(
     val primaryColor = MaterialTheme.colorScheme.primary
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
     val onSurface = MaterialTheme.colorScheme.onSurface
-    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant
     val surface = MaterialTheme.colorScheme.surface
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()

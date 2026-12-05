@@ -1,5 +1,6 @@
 package com.masum.cipher.ui.accounts.details
 
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.masum.cipher.core.data.local.entity.TransactionEntity
@@ -236,7 +237,7 @@ class AccountDetailsViewModel @Inject constructor(
         }
     }
 
-    private fun exportCsv(uri: android.net.Uri) {
+    private fun exportCsv(uri: Uri) {
         viewModelScope.launch {
             updateState { copy(isExportingCsv = true) }
             val result = exportCsvUseCase(uri, accountId = currentAccountId)
@@ -246,7 +247,7 @@ class AccountDetailsViewModel @Inject constructor(
         }
     }
 
-    private fun exportPdf(uri: android.net.Uri) {
+    private fun exportPdf(uri: Uri) {
         viewModelScope.launch {
             updateState { copy(isExportingPdf = true) }
             val result = exportPdfUseCase(uri, accountId = currentAccountId, accountName = currentState.account?.name)
@@ -301,12 +302,14 @@ class AccountDetailsViewModel @Inject constructor(
             txCal.timeInMillis = tx.timestamp
             val txYear = txCal.get(Calendar.YEAR)
             val txDayOfYear = txCal.get(Calendar.DAY_OF_YEAR)
-            when {
-                txYear == currentYear && txDayOfYear == currentDayOfYear -> "Today"
-                txYear == currentYear && txDayOfYear == currentDayOfYear - 1 -> "Yesterday"
-                txYear == currentYear -> {
-                    txDate.time = tx.timestamp
-                    sameYearFormat.format(txDate)
+            when (txYear) {
+                currentYear -> when (txDayOfYear) {
+                    currentDayOfYear -> "Today"
+                    currentDayOfYear - 1 -> "Yesterday"
+                    else -> {
+                        txDate.time = tx.timestamp
+                        sameYearFormat.format(txDate)
+                    }
                 }
                 else -> {
                     txDate.time = tx.timestamp

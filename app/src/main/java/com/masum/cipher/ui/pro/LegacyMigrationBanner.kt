@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
+import android.net.Uri
 import androidx.core.net.toUri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -29,16 +30,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -50,7 +49,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.masum.cipher.R
@@ -320,7 +318,7 @@ fun LegacyMigrationDialog(
     val textPrimary = if (isDark) Color.White else Color(0xFF0F172A)
     val textSecondary = if (isDark) Color(0xFFCBD5E1) else Color(0xFF475569)
 
-    var currentStep by rememberSaveable { mutableStateOf(0) }
+    var currentStep by rememberSaveable { mutableIntStateOf(0) }
     var selectedPlan by rememberSaveable { mutableStateOf(if (isLifetime) "lifetime" else "annual") }
 
     AlertDialog(
@@ -450,7 +448,7 @@ fun LegacyMigrationDialog(
                                 "annual" to stringResource(R.string.pro_migration_plan_annual),
                                 "monthly" to stringResource(R.string.pro_migration_plan_monthly)
                             )
-                            plans.forEach { (planKey, planLabel) ->
+                            plans.forEach { [planKey, planLabel] ->
                                 val isSelected = selectedPlan == planKey
                                 Box(
                                     modifier = Modifier
@@ -635,7 +633,7 @@ fun LegacyMigrationDialog(
                 }
 
                 TextButton(
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick()
                         if (currentStep == 2) {
                             onDismissForever?.invoke()
                         }
@@ -667,7 +665,7 @@ private fun openDeveloperEmail(context: Context, licenseToken: String?) {
             }
             append("Purchase Email: (Sent from my purchase email)\n")
         }
-        val uri = "mailto:$DEVELOPER_SUPPORT_EMAIL?subject=${android.net.Uri.encode(subject)}&body=${android.net.Uri.encode(body)}".toUri()
+        val uri = "mailto:$DEVELOPER_SUPPORT_EMAIL?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}".toUri()
         val intent = Intent(Intent.ACTION_SENDTO, uri)
         context.startActivity(intent)
     } catch (_: Exception) {}

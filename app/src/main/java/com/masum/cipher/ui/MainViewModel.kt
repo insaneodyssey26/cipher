@@ -1,8 +1,18 @@
 package com.masum.cipher.ui
 
 import androidx.lifecycle.viewModelScope
+import com.masum.cipher.BuildConfig
+import com.masum.cipher.core.data.local.entity.TransactionEntity
+import com.masum.cipher.core.data.local.entity.TransactionSplitEntity
+import com.masum.cipher.core.data.local.pref.AccentColor
+import com.masum.cipher.core.data.local.pref.AppTheme
 import com.masum.cipher.core.data.local.pref.UserPreferences
+import com.masum.cipher.core.data.repository.AccountRepository
+import com.masum.cipher.core.data.repository.CategoryRepository
+import com.masum.cipher.core.data.repository.TransactionSplitRepository
+import com.masum.cipher.core.domain.model.SplitParticipant
 import com.masum.cipher.core.domain.usecase.AddTransactionUseCase
+import com.masum.cipher.core.domain.usecase.WidgetSyncManager
 import com.masum.cipher.core.mvi.BaseViewModel
 import com.masum.cipher.core.security.BiometricAuthenticator
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,10 +26,10 @@ class MainViewModel @Inject constructor(
     private val userPreferences: UserPreferences,
     private val biometricAuthenticator: BiometricAuthenticator,
     private val addTransactionUseCase: AddTransactionUseCase,
-    private val transactionSplitRepository: com.masum.cipher.core.data.repository.TransactionSplitRepository,
-    private val categoryRepository: com.masum.cipher.core.data.repository.CategoryRepository,
-    private val accountRepository: com.masum.cipher.core.data.repository.AccountRepository,
-    private val widgetSyncManager: com.masum.cipher.core.domain.usecase.WidgetSyncManager
+    private val transactionSplitRepository: TransactionSplitRepository,
+    private val categoryRepository: CategoryRepository,
+    private val accountRepository: AccountRepository,
+    private val widgetSyncManager: WidgetSyncManager
 ) : BaseViewModel<MainContract.State, MainContract.Intent, MainContract.Effect>(
     initialState = MainContract.State(
         settings = userPreferences.getCachedSettings(),
@@ -106,24 +116,24 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    private fun saveAccentColor(color: com.masum.cipher.core.data.local.pref.AccentColor) {
+    private fun saveAccentColor(color: AccentColor) {
         viewModelScope.launch {
             userPreferences.setAccentColor(color)
         }
     }
 
-    private fun saveTheme(theme: com.masum.cipher.core.data.local.pref.AppTheme) {
+    private fun saveTheme(theme: AppTheme) {
         viewModelScope.launch {
             userPreferences.setTheme(theme)
         }
     }
 
-    private fun addTransaction(transaction: com.masum.cipher.core.data.local.entity.TransactionEntity, splits: List<com.masum.cipher.core.domain.model.SplitParticipant> = emptyList()) {
+    private fun addTransaction(transaction: TransactionEntity, splits: List<SplitParticipant> = emptyList()) {
         viewModelScope.launch {
             val savedTx = addTransactionUseCase(transaction)
             if (savedTx != null && splits.isNotEmpty()) {
                 val entities = splits.map {
-                    com.masum.cipher.core.data.local.entity.TransactionSplitEntity(
+                    TransactionSplitEntity(
                         transactionId = savedTx.id,
                         name = it.name,
                         amount = it.amount,
@@ -165,7 +175,7 @@ class MainViewModel @Inject constructor(
             userPreferences.setOnboardingCompleted(completed)
             if (completed) {
                 userPreferences.setHasSeenNotificationFeature(true)
-                userPreferences.setLastSeenWhatsNewVersionCode(com.masum.cipher.BuildConfig.VERSION_CODE)
+                userPreferences.setLastSeenWhatsNewVersionCode(BuildConfig.VERSION_CODE)
             }
         }
     }

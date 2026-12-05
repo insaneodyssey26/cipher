@@ -56,7 +56,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.masum.cipher.ui.debts.DebtsContract
 import com.masum.cipher.ui.debts.DebtsTabContent
 import com.masum.cipher.ui.debts.DebtsViewModel
@@ -110,7 +110,6 @@ import androidx.compose.ui.unit.IntOffset
 import compose.icons.lucideicons.ChevronDown
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import java.util.Date
 import java.util.Locale
 
 enum class SplitFilterTab {
@@ -138,8 +137,8 @@ fun SplitExpensesScreen(
     val view = LocalView.current
     val context = LocalContext.current
     val locale = LocalLocale.current.platformLocale
-    val isHapticsEnabled = settings?.isHapticsEnabled ?: true
-    val privacyMode = settings?.isPrivacyModeEnabled ?: false
+    val isHapticsEnabled = settings.isHapticsEnabled
+    val privacyMode = settings.isPrivacyModeEnabled
 
     val pagerState = rememberPagerState(pageCount = { 3 })
     val coroutineScope = rememberCoroutineScope()
@@ -508,7 +507,7 @@ fun SplitExpensesScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    tabs.forEach { (tab, title) ->
+                    tabs.forEach { [tab, title] ->
                         com.masum.cipher.ui.components.FormSelectableChip(
                             label = title,
                             selected = selectedTab == tab,

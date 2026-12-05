@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -52,7 +51,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -72,6 +70,7 @@ import com.masum.cipher.core.data.local.entity.DebtEntity
 import com.masum.cipher.core.domain.model.DebtType
 import com.masum.cipher.core.util.AppFormatters
 import com.masum.cipher.core.util.performVibrate
+import com.masum.cipher.ui.components.AppHaptics
 import com.masum.cipher.ui.components.FormEyebrow
 import com.masum.cipher.ui.components.FormGroup
 import com.masum.cipher.ui.components.FormHairline
@@ -234,7 +233,7 @@ fun CreateEditDebtScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showDeleteConfirm = false }) {
+                TextButton(onClick = { AppHaptics.tick(); showDeleteConfirm = false }) {
                     Text(
                         text = stringResource(R.string.action_cancel),
                         style = Typography.labelLarge
@@ -250,8 +249,8 @@ fun CreateEditDebtScreen(
     val isFormValid = personName.isNotBlank() && parsedAmount > 0.0
     val formattedAmountDisplay = AppFormatters.formatCurrency(parsedAmount, currencySymbol, locale = locale, decimals = 0)
     val hideKeyboard = {
-        focusManager.clearFocus()
         keyboardController?.hide()
+        focusManager.clearFocus()
     }
 
     Scaffold(

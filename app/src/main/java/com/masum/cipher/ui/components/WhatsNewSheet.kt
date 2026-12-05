@@ -2,7 +2,6 @@ package com.masum.cipher.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,17 +12,16 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.masum.cipher.ui.components.CipherSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -43,7 +41,6 @@ import com.masum.cipher.BuildConfig
 import com.masum.cipher.R
 import compose.icons.LucideIcons
 import compose.icons.lucideicons.ChevronDown
-import compose.icons.lucideicons.Sparkles
 import androidx.compose.material3.Icon
 import com.masum.cipher.ui.components.clickable
 import androidx.compose.ui.graphics.graphicsLayer
@@ -65,7 +62,7 @@ fun WhatsNewSheet(
     isPro: Boolean = false,
     versionName: String = BuildConfig.VERSION_NAME
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val coroutineScope = rememberCoroutineScope()
 
     val consumeOverscrollConnection = remember {
@@ -337,7 +334,7 @@ fun WhatsNewSheet(
             ) {
                 if (onExplorePro != null && !isPro) {
                     Button(
-                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick()
                             coroutineScope.launch {
                                 sheetState.hide()
                             }.invokeOnCompletion {
@@ -364,7 +361,7 @@ fun WhatsNewSheet(
                     }
 
                     Button(
-                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick()
                             coroutineScope.launch {
                                 sheetState.hide()
                             }.invokeOnCompletion {
@@ -394,7 +391,7 @@ fun WhatsNewSheet(
                     }
                 } else {
                     Button(
-                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick()
                             coroutineScope.launch {
                                 sheetState.hide()
                             }.invokeOnCompletion {

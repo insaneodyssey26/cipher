@@ -4,6 +4,7 @@ package com.masum.cipher.ui.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import kotlin.math.abs
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -341,7 +342,7 @@ class AccountsWidget : GlanceAppWidget() {
     }
 
     private fun formatMoney(amount: Double, symbol: String): String {
-        val absVal = kotlin.math.abs(amount)
+        val absVal = abs(amount)
         val formatted = when {
             absVal >= 100_000 -> String.format(Locale.getDefault(), "%.1fL", absVal / 100_000)
             absVal >= 1_000 -> String.format(Locale.getDefault(), "%.1fK", absVal / 1_000)

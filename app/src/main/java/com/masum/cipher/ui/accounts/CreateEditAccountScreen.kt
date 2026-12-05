@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -73,8 +72,6 @@ import com.masum.cipher.ui.theme.DMSans
 import com.masum.cipher.ui.theme.EmeraldIncome
 import com.masum.cipher.ui.theme.RoseExpense
 import compose.icons.LucideIcons
-import compose.icons.lucideicons.Check
-import compose.icons.lucideicons.CreditCard
 import compose.icons.lucideicons.Hash
 import compose.icons.lucideicons.Wallet
 import java.util.Locale
@@ -84,8 +81,6 @@ val AccountPaletteColors = CategoryColorRegistry.COLORS
 fun getAccountIconVector(iconName: String): ImageVector {
     return CategoryIconRegistry.getIcon(iconName)
 }
-
-val AvailableAccountIcons = CategoryIconRegistry.ICONS.map { it.first }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -98,7 +93,6 @@ fun CreateEditAccountScreen(
     onSaveAccount: (name: String, type: String, initialBalance: Double, colorHex: Long, iconName: String, isDefault: Boolean, last4: String?) -> Unit
 ) {
     val view = LocalView.current
-    val coroutineScope = rememberCoroutineScope()
 
     var name by remember(accountToEdit) { mutableStateOf(accountToEdit?.name ?: "") }
     var selectedType by remember(accountToEdit) { mutableStateOf(accountToEdit?.type?.let { AccountType.fromKey(it) } ?: AccountType.BANK) }
@@ -389,7 +383,7 @@ fun CreateEditAccountScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            visibleIcons.forEach { (iconName, iconVector) ->
+                            visibleIcons.forEach { [iconName, iconVector] ->
                                 val isSelected = selectedIcon == iconName
                                 Box(
                                     modifier = Modifier

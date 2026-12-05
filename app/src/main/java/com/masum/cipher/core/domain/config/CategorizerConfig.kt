@@ -64,8 +64,6 @@ object CategorizerConfig {
         "NAVI" to TransactionCategory.INVESTMENT,
         "FASTTAG" to TransactionCategory.TRANSPORT,
         "DUNZO" to TransactionCategory.FOOD,
-        "BLINKIT" to TransactionCategory.SHOPPING,
-        "ZEPTO" to TransactionCategory.SHOPPING,
         "CLEARTRIP" to TransactionCategory.TRANSPORT,
         "LENSKART" to TransactionCategory.SHOPPING,
         "FIRSTCRY" to TransactionCategory.SHOPPING,

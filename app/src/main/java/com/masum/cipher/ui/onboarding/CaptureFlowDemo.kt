@@ -142,8 +142,8 @@ internal fun CaptureFlowDemo(
 }
 
 @Composable
-private fun captureCardModifier(borderColor: Color): Modifier =
-    Modifier
+private fun Modifier.captureCardModifier(borderColor: Color): Modifier =
+    this
         .fillMaxWidth()
         .clip(RoundedCornerShape(20.dp))
         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
@@ -173,7 +173,7 @@ private fun CaptureMessageCard(
     }
 
     Column(
-        modifier = captureCardModifier(MaterialTheme.colorScheme.outlineVariant)
+        modifier = Modifier.captureCardModifier(MaterialTheme.colorScheme.outlineVariant)
             .graphicsLayer {
                 val p = progress()
                 alpha = p
@@ -313,7 +313,7 @@ private fun CaptureLedgerCard(
     )
     val skeletonColor = onSurface.copy(alpha = 0.09f)
 
-    Box(modifier = captureCardModifier(borderColor).padding(16.dp)) {
+    Box(modifier = Modifier.captureCardModifier(borderColor).padding(16.dp)) {
         Row(
             modifier = Modifier
                 .matchParentSize()

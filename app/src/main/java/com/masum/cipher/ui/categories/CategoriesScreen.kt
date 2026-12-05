@@ -41,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.res.stringResource
 import com.masum.cipher.R
+import com.masum.cipher.ui.components.AppHaptics
 import com.masum.cipher.ui.components.ambientBackdrop
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -88,7 +89,6 @@ import compose.icons.lucideicons.Plus
 import com.masum.cipher.ui.components.ProFeatureGateSheet
 import com.masum.cipher.ui.components.ProFeaturePerk
 import compose.icons.lucideicons.Sparkles
-import java.util.Calendar
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,8 +102,8 @@ fun CategoriesScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val settings by userPreferences.settingsFlow.collectAsStateWithLifecycle(initialValue = userPreferences.getCachedSettings())
     val view = LocalView.current
-    val isHapticsEnabled = settings?.isHapticsEnabled ?: true
-    val isPro = settings?.isPro == true
+    val isHapticsEnabled = settings.isHapticsEnabled
+    val isPro = settings.isPro == true
 
     var expandedCategory by remember { mutableStateOf<String?>(null) }
     var showBudgetDialogFor by remember { mutableStateOf<CategoryItem?>(null) }
@@ -113,7 +113,7 @@ fun CategoriesScreen(
     var showProGateSheet by remember { mutableStateOf(false) }
     var editingCustomCategory by remember { mutableStateOf<CustomCategoryEntity?>(null) }
 
-    val categoryBudgets = settings?.categoryBudgets ?: emptyMap()
+    val categoryBudgets = settings.categoryBudgets
 
     val filteredTransactions = remember(state.allTransactions, state.selectedTimeRange) {
         state.allTransactions.filter { tx ->
@@ -237,7 +237,7 @@ fun CategoriesScreen(
                                 .clip(RoundedCornerShape(4.dp)),
                             horizontalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            shareSegments.forEach { (amount, color) ->
+                            shareSegments.forEach { [amount, color] ->
                                 Box(
                                     modifier = Modifier
                                         .weight(amount.toFloat().coerceAtLeast(0.0001f))
@@ -381,10 +381,7 @@ fun CategoriesScreen(
                     label = "catProg_${categoryData.category}"
                 )
 
-                val now = Calendar.getInstance()
-                val daysInMonth = now.getActualMaximum(Calendar.DAY_OF_MONTH)
-                val currentDay = now.get(Calendar.DAY_OF_MONTH)
-                val daysRemaining = (daysInMonth - currentDay + 1).coerceAtLeast(1)
+                val daysRemaining = com.masum.cipher.core.util.DateTimeUtils.remainingDaysInMonth(budgetStartDay = settings.budgetStartDay)
                 val remainingBudget = budget - spent
                 val safeDaily = if (remainingBudget > 0) remainingBudget / daysRemaining else 0.0
 
@@ -597,7 +594,7 @@ fun CategoriesScreen(
                                             )
                                         }
 
-                                        val currencySymbol = settings?.currencySymbol ?: state.currencySymbol
+                                        val currencySymbol = settings.currencySymbol
                                         val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: Locale.getDefault()
                                         Text(
                                             text = "${stringResource(R.string.limit_suffix)}: ${AppFormatters.formatCurrency(budget, currencySymbol, locale)}",
@@ -634,7 +631,7 @@ fun CategoriesScreen(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        val currencySymbol = settings?.currencySymbol ?: state.currencySymbol
+                                        val currencySymbol = settings.currencySymbol
                                         val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: Locale.getDefault()
                                         Text(
                                             text = if (isOverBudget) {
@@ -777,7 +774,7 @@ fun CategoriesScreen(
         EditCategoryBudgetDialog(
             categoryName = catDisplayName,
             currentBudget = categoryBudgets[cat.displayName] ?: categoryBudgets[cat.name] ?: 0.0,
-            currencySymbol = settings?.currencySymbol ?: state.currencySymbol,
+            currencySymbol = settings.currencySymbol,
             onDismiss = { showBudgetDialogFor = null },
             onConfirm = { newLimit ->
                 viewModel.handleIntent(InsightsContract.Intent.SetCategoryBudget(cat.displayName, newLimit))
@@ -794,7 +791,7 @@ fun CategoriesScreen(
             categoryBudget = categoryBudgets[catItem.displayName] ?: categoryBudgets[catItem.name] ?: 0.0,
             transactions = filteredTransactions,
             customCategories = state.customCategories,
-            currencySymbol = settings?.currencySymbol ?: state.currencySymbol,
+            currencySymbol = settings.currencySymbol,
             onSetCategoryBudget = { newLimit ->
                 viewModel.handleIntent(InsightsContract.Intent.SetCategoryBudget(catItem.displayName, newLimit))
             },
@@ -812,7 +809,7 @@ fun CategoriesScreen(
             transaction = tx,
             accounts = state.accounts,
             customCategories = state.customCategories,
-            currencySymbol = settings?.currencySymbol ?: state.currencySymbol,
+            currencySymbol = settings.currencySymbol,
             onDismiss = { editingTransaction = null },
             onConfirm = { updated ->
                 view.performVibrate(isHapticsEnabled, isLongPress = true)
@@ -853,7 +850,7 @@ fun CategoriesScreen(
             },
             confirmButton = {
                 Button(
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { AppHaptics.tick()
                         viewModel.handleIntent(InsightsContract.Intent.SaveMerchantRule(prompt.rawMerchant, prompt.newMerchant))
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
@@ -862,7 +859,7 @@ fun CategoriesScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                TextButton(onClick = { AppHaptics.tick()
                     viewModel.handleIntent(InsightsContract.Intent.DismissMerchantRulePrompt)
                 }) {
                     Text(stringResource(R.string.smart_rules_dialog_dismiss), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -893,7 +890,7 @@ fun CategoriesScreen(
             },
             confirmButton = {
                 Button(
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { AppHaptics.tick()
                         viewModel.handleIntent(InsightsContract.Intent.SaveCategoryRule(tx.merchant, tx.category))
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
@@ -902,7 +899,7 @@ fun CategoriesScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                TextButton(onClick = { AppHaptics.tick()
                     viewModel.handleIntent(InsightsContract.Intent.DismissCategoryRulePrompt)
                 }) {
                     Text(stringResource(R.string.smart_rules_dialog_dismiss), color = MaterialTheme.colorScheme.onSurfaceVariant)

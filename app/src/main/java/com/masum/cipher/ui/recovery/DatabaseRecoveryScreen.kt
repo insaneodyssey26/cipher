@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.masum.cipher.R
+import com.masum.cipher.ui.components.AppHaptics
 import com.masum.cipher.ui.theme.DMSans
 import com.masum.cipher.ui.theme.Lato
 import com.masum.cipher.ui.theme.Typography
@@ -117,7 +118,7 @@ fun DatabaseRecoveryScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             Button(
-                onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); retryFailed = !onRetry() },
+                onClick = { AppHaptics.tick(); retryFailed = !onRetry() },
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -137,7 +138,7 @@ fun DatabaseRecoveryScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             TextButton(
-                onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showEraseConfirmation = true },
+                onClick = { AppHaptics.tick(); showEraseConfirmation = true },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
@@ -176,7 +177,7 @@ fun DatabaseRecoveryScreen(
             },
             confirmButton = {
                 TextButton(
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { AppHaptics.tick()
                         showEraseConfirmation = false
                         onErase()
                     }
@@ -192,7 +193,7 @@ fun DatabaseRecoveryScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showEraseConfirmation = false }) {
+                TextButton(onClick = { AppHaptics.tick(); showEraseConfirmation = false }) {
                     Text(
                         text = stringResource(R.string.action_cancel),
                         style = Typography.labelLarge.copy(

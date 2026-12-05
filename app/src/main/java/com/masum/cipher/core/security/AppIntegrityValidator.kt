@@ -40,12 +40,6 @@ class AppIntegrityValidator @Inject constructor(
             62, 59, 106, 56, 98, 57, 111, 111, 63, 108, 106, 63, 110, 105, 98, 105,
             107, 105, 99, 105, 56, 107, 98, 111, 106, 110, 106, 57, 63, 59, 107, 109
         )
-        private val MASKED_DEBUG_FINGERPRINT = byteArrayOf(
-            60, 111, 109, 107, 59, 56, 105, 106, 110, 59, 109, 98, 106, 110, 109, 63,
-            106, 107, 59, 110, 63, 98, 63, 105, 106, 107, 109, 62, 110, 59, 110, 99,
-            63, 107, 111, 108, 105, 108, 105, 62, 111, 105, 107, 105, 57, 111, 109, 104,
-            110, 99, 108, 107, 105, 107, 57, 56, 109, 106, 59, 106, 98, 59, 106, 59
-        )
 
         private val MASKED_FRAMEWORK_CLASSES = listOf(
             byteArrayOf(62, 63, 116, 40, 53, 56, 44, 116, 59, 52, 62, 40, 53, 51, 62, 116, 34, 42, 53, 41, 63, 62, 116, 2, 42, 53, 41, 63, 62, 24, 40, 51, 62, 61, 63),
@@ -137,14 +131,12 @@ class AppIntegrityValidator @Inject constructor(
 
             val expectedPlay = decode(MASKED_PLAY_STORE_FINGERPRINT)
             val expectedLocal = decode(MASKED_LOCAL_UPLOAD_FINGERPRINT)
-            val expectedDebug = decode(MASKED_DEBUG_FINGERPRINT)
 
             val md = MessageDigest.getInstance("SHA-256")
             signatures.any { sig ->
                 val digest = md.digest(sig.toByteArray()).joinToString("") { "%02x".format(it) }
                 digest.equals(expectedPlay, ignoreCase = true) ||
-                    digest.equals(expectedLocal, ignoreCase = true) ||
-                    (BuildConfig.DEBUG && digest.equals(expectedDebug, ignoreCase = true))
+                    digest.equals(expectedLocal, ignoreCase = true)
             }
         } catch (_: Exception) {
             false
@@ -155,10 +147,7 @@ class AppIntegrityValidator @Inject constructor(
         if (BuildConfig.DEBUG) return false
 
         return try {
-            if (Debug.isDebuggerConnected()) return true
-            if (hasHookClasses()) return true
-            if (hasSuspiciousMemoryMappings()) return true
-            false
+            Debug.isDebuggerConnected() || hasHookClasses() || hasSuspiciousMemoryMappings()
         } catch (_: Exception) {
             false
         }

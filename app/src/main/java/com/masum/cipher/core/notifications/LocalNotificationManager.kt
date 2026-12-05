@@ -7,7 +7,9 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import androidx.core.net.toUri
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -20,6 +22,9 @@ import com.masum.cipher.core.data.local.entity.TransactionEntity
 import com.masum.cipher.core.domain.model.TransactionCategory
 import com.masum.cipher.core.data.local.pref.UserPreferences
 import com.masum.cipher.core.data.repository.AccountRepository
+import com.masum.cipher.core.updates.UpdateManager
+import com.masum.cipher.core.util.AppFormatters
+import com.masum.cipher.ui.dialogs.QuickSwitchAccountActivity
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,29 +64,29 @@ class LocalNotificationManager @Inject constructor(
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val channels = listOf(
-                NotificationChannel(CHANNEL_TRANSACTIONS, "Transactions", NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "Alerts for newly detected transactions"
-                },
-                NotificationChannel(CHANNEL_BUDGET, "Budget Alerts", NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "Warnings when approaching or exceeding monthly limits"
-                },
-                NotificationChannel(CHANNEL_SUMMARIES, "Spending Summaries", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "Daily spending summaries and monthly wrap-ups"
-                },
-                NotificationChannel(CHANNEL_SUBSCRIPTIONS, "Subscriptions", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "Upcoming subscription dues and auto-log alerts"
-                },
-                NotificationChannel(CHANNEL_REMINDERS, "Action Reminders", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "Nudges to review uncategorized transactions"
-                },
-                NotificationChannel(CHANNEL_SYSTEM, "App & System Alerts", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "New app suggestions and statement exports"
-                },
-                NotificationChannel(CHANNEL_ID, "Cipher Alerts", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "General notifications"
-                }
-            )
-            notificationManager.createNotificationChannels(channels)
+            NotificationChannel(CHANNEL_TRANSACTIONS, "Transactions", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Alerts for newly detected transactions"
+            },
+            NotificationChannel(CHANNEL_BUDGET, "Budget Alerts", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Warnings when approaching or exceeding monthly limits"
+            },
+            NotificationChannel(CHANNEL_SUMMARIES, "Spending Summaries", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "Daily spending summaries and monthly wrap-ups"
+            },
+            NotificationChannel(CHANNEL_SUBSCRIPTIONS, "Subscriptions", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "Upcoming subscription dues and auto-log alerts"
+            },
+            NotificationChannel(CHANNEL_REMINDERS, "Action Reminders", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "Nudges to review uncategorized transactions"
+            },
+            NotificationChannel(CHANNEL_SYSTEM, "App & System Alerts", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "New app suggestions and statement exports"
+            },
+            NotificationChannel(CHANNEL_ID, "Cipher Alerts", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "General notifications"
+            }
+        )
+        notificationManager.createNotificationChannels(channels)
     }
 
     fun showNewAppDetectedNotification(appName: String, packageName: String) {
@@ -109,7 +114,7 @@ class LocalNotificationManager @Inject constructor(
             )
 
             val builder = NotificationCompat.Builder(context, CHANNEL_SYSTEM)
-                .setSmallIcon(com.masum.cipher.R.drawable.ic_notification)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setColor("#4F46E5".toColorInt())
                 .setContentTitle("New Payment App Detected")
                 .setContentText("Would you like Cipher to track transactions from $appName?")
@@ -123,7 +128,7 @@ class LocalNotificationManager @Inject constructor(
         }
     }
 
-    fun showPdfGeneratedNotification(uri: android.net.Uri) {
+    fun showPdfGeneratedNotification(uri: Uri) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ActivityCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -143,7 +148,7 @@ class LocalNotificationManager @Inject constructor(
         )
 
         val builder = NotificationCompat.Builder(context, CHANNEL_SYSTEM)
-            .setSmallIcon(com.masum.cipher.R.drawable.ic_notification)
+            .setSmallIcon(R.drawable.ic_notification)
             .setColor("#4F46E5".toColorInt())
             .setContentTitle("Statement Generated")
             .setContentText("Your PDF statement is ready. Tap to view.")
@@ -166,7 +171,7 @@ class LocalNotificationManager @Inject constructor(
             ) return@launch
 
             val currencySymbol = settings.currencySymbol
-            val formattedAmount = com.masum.cipher.core.util.AppFormatters.formatCurrency(amount, currencySymbol, decimals = 0)
+            val formattedAmount = AppFormatters.formatCurrency(amount, currencySymbol, decimals = 0)
             val title = if (isExceeded) "Budget Exceeded" else "Budget Alert ($threshold%)"
             val text = if (isExceeded) "You have exceeded your monthly budget by $formattedAmount." 
                        else if (threshold == 90) "You've used 90% of your budget! Only $formattedAmount remaining."
@@ -178,7 +183,7 @@ class LocalNotificationManager @Inject constructor(
             val pendingIntent = PendingIntent.getActivity(context, 2, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
             val builder = NotificationCompat.Builder(context, CHANNEL_BUDGET)
-                .setSmallIcon(com.masum.cipher.R.drawable.ic_notification)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setColor(if (isExceeded) "#F43F5E".toColorInt() else "#F59E0B".toColorInt())
                 .setContentTitle(title)
                 .setContentText(text)
@@ -200,14 +205,14 @@ class LocalNotificationManager @Inject constructor(
             ) return@launch
 
             val currencySymbol = settings.currencySymbol
-            val formattedSpent = com.masum.cipher.core.util.AppFormatters.formatCurrency(spent, currencySymbol, decimals = 0)
+            val formattedSpent = AppFormatters.formatCurrency(spent, currencySymbol, decimals = 0)
             val intent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             }
             val pendingIntent = PendingIntent.getActivity(context, 3, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
             val builder = NotificationCompat.Builder(context, CHANNEL_SUMMARIES)
-                .setSmallIcon(com.masum.cipher.R.drawable.ic_notification)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setColor("#10B981".toColorInt())
                 .setContentTitle("Daily Summary")
                 .setContentText("You spent $formattedSpent today across $count transactions. Tap to review.")
@@ -234,7 +239,7 @@ class LocalNotificationManager @Inject constructor(
             val pendingIntent = PendingIntent.getActivity(context, 5, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
             val builder = NotificationCompat.Builder(context, CHANNEL_REMINDERS)
-                .setSmallIcon(com.masum.cipher.R.drawable.ic_notification)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setColor("#F59E0B".toColorInt())
                 .setContentTitle("Action Needed")
                 .setContentText("You have $count new transactions waiting to be categorized.")
@@ -287,25 +292,25 @@ class LocalNotificationManager @Inject constructor(
             )
 
             val addNoteAction = NotificationCompat.Action.Builder(
-                com.masum.cipher.R.drawable.ic_notification,
+                R.drawable.ic_notification,
                 "Add Note",
                 replyPendingIntent
             ).addRemoteInput(remoteInput).build()
 
             val categorizeAction = NotificationCompat.Action.Builder(
-                com.masum.cipher.R.drawable.ic_notification,
+                R.drawable.ic_notification,
                 "Categorize",
                 categorizePendingIntent
             ).build()
 
             val allAccounts = try {
                 accountRepository.getAllAccountsFlow().first()
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 emptyList()
             }
 
             val switchAccountAction = if (allAccounts.size > 1) {
-                val switchDialogIntent = Intent(context, com.masum.cipher.ui.dialogs.QuickSwitchAccountActivity::class.java).apply {
+                val switchDialogIntent = Intent(context, QuickSwitchAccountActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     putExtra(NotificationActionReceiver.EXTRA_TRANSACTION_ID, transaction.id)
                     putExtra(NotificationActionReceiver.EXTRA_NOTIFICATION_ID, notificationId)
@@ -319,7 +324,7 @@ class LocalNotificationManager @Inject constructor(
                 )
 
                 NotificationCompat.Action.Builder(
-                    com.masum.cipher.R.drawable.ic_notification,
+                    R.drawable.ic_notification,
                     context.getString(R.string.notify_action_switch_account),
                     switchPendingIntent
                 ).build()
@@ -339,7 +344,7 @@ class LocalNotificationManager @Inject constructor(
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             val discardAction = NotificationCompat.Action.Builder(
-                com.masum.cipher.R.drawable.ic_notification,
+                R.drawable.ic_notification,
                 context.getString(R.string.notify_action_discard),
                 discardPendingIntent
             ).build()
@@ -355,13 +360,13 @@ class LocalNotificationManager @Inject constructor(
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             val keepAction = NotificationCompat.Action.Builder(
-                com.masum.cipher.R.drawable.ic_notification,
+                R.drawable.ic_notification,
                 context.getString(R.string.notify_action_keep),
                 keepPendingIntent
             ).build()
 
             val currencySymbol = settings.currencySymbol
-            val amountStr = com.masum.cipher.core.util.AppFormatters.formatCurrency(transaction.amount, currencySymbol, decimals = 0)
+            val amountStr = AppFormatters.formatCurrency(transaction.amount, currencySymbol, decimals = 0)
             val currentAccount = allAccounts.find { it.id == transaction.accountId }
             val accountSuffix = currentAccount?.let { " [${it.name}]" } ?: ""
 
@@ -373,7 +378,7 @@ class LocalNotificationManager @Inject constructor(
             }
 
             val builder = NotificationCompat.Builder(context, CHANNEL_TRANSACTIONS)
-                .setSmallIcon(com.masum.cipher.R.drawable.ic_notification)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setColor(if (transaction.isIncome) "#10B981".toColorInt() else "#F43F5E".toColorInt())
                 .setContentTitle(notificationTitle)
                 .setContentText(
@@ -428,7 +433,7 @@ class LocalNotificationManager @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val approveAction = NotificationCompat.Action.Builder(
-            com.masum.cipher.R.drawable.ic_notification,
+            R.drawable.ic_notification,
             "Log it",
             approvePendingIntent
         ).build()
@@ -445,15 +450,15 @@ class LocalNotificationManager @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val skipAction = NotificationCompat.Action.Builder(
-            com.masum.cipher.R.drawable.ic_notification,
+            R.drawable.ic_notification,
             "Skip",
             skipPendingIntent
         ).build()
 
         val currencySymbol = settings.currencySymbol
-        val amountStr = com.masum.cipher.core.util.AppFormatters.formatCurrency(subscription.amount, currencySymbol, decimals = 0)
+        val amountStr = AppFormatters.formatCurrency(subscription.amount, currencySymbol, decimals = 0)
         val builder = NotificationCompat.Builder(context, CHANNEL_SUBSCRIPTIONS)
-            .setSmallIcon(com.masum.cipher.R.drawable.ic_notification)
+            .setSmallIcon(R.drawable.ic_notification)
             .setColor("#F59E0B".toColorInt())
             .setContentTitle("Subscription Due")
             .setContentText("$amountStr for ${subscription.merchant} is due today.")
@@ -476,11 +481,11 @@ class LocalNotificationManager @Inject constructor(
                 ActivityCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             ) return@launch
 
-            val isFromPlayStore = com.masum.cipher.core.updates.UpdateManager.isInstalledFromPlayStore(context)
+            val isFromPlayStore = UpdateManager.isInstalledFromPlayStore(context)
 
             val targetIntent = if (isFromPlayStore) {
                 val updateIntent = Intent(Intent.ACTION_VIEW).apply {
-                    data = android.net.Uri.parse("market://details?id=${context.packageName}")
+                    data = "market://details?id=${context.packageName}".toUri()
                     setPackage("com.android.vending")
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 }
@@ -488,12 +493,12 @@ class LocalNotificationManager @Inject constructor(
                     updateIntent
                 } else {
                     Intent(Intent.ACTION_VIEW).apply {
-                        data = android.net.Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}")
+                        data = "https://play.google.com/store/apps/details?id=${context.packageName}".toUri()
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     }
                 }
             } else {
-                Intent(context, com.masum.cipher.MainActivity::class.java).apply {
+                Intent(context, MainActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                     putExtra("open_update_dialog", true)
                 }
@@ -513,7 +518,7 @@ class LocalNotificationManager @Inject constructor(
             }
 
             val builder = NotificationCompat.Builder(context, CHANNEL_SYSTEM)
-                .setSmallIcon(com.masum.cipher.R.drawable.ic_notification)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setColor("#4F46E5".toColorInt())
                 .setContentTitle(context.getString(R.string.notify_update_available_title))
                 .setContentText(desc)
@@ -558,7 +563,7 @@ class LocalNotificationManager @Inject constructor(
             )
 
             val saveAction = NotificationCompat.Action.Builder(
-                com.masum.cipher.R.drawable.ic_notification,
+                R.drawable.ic_notification,
                 context.getString(R.string.notify_action_add_to_dashboard),
                 savePendingIntent
             ).build()
@@ -576,17 +581,17 @@ class LocalNotificationManager @Inject constructor(
             )
 
             val skipAction = NotificationCompat.Action.Builder(
-                com.masum.cipher.R.drawable.ic_notification,
+                R.drawable.ic_notification,
                 context.getString(R.string.notify_action_skip),
                 skipPendingIntent
             ).build()
 
-            val amountStr = com.masum.cipher.core.util.AppFormatters.formatCurrency(transaction.amount, settings.currencySymbol, decimals = 0)
+            val amountStr = AppFormatters.formatCurrency(transaction.amount, settings.currencySymbol, decimals = 0)
             val title = context.getString(R.string.notify_title_duplicate_transaction)
             val text = context.getString(R.string.notify_desc_duplicate_transaction, amountStr, transaction.merchant)
 
             val builder = NotificationCompat.Builder(context, CHANNEL_TRANSACTIONS)
-                .setSmallIcon(com.masum.cipher.R.drawable.ic_notification)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setColor("#F59E0B".toColorInt())
                 .setContentTitle(title)
                 .setContentText(text)

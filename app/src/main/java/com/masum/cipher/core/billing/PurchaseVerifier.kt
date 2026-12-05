@@ -30,13 +30,13 @@ class PurchaseVerifier @Inject constructor() {
             return false
         }
 
-        val publicKey = generatePublicKey(base64PublicKey) ?: return false
+        val publicKey = generatePublicKey() ?: return false
         return verifySignature(publicKey, signedData, signature)
     }
 
-    private fun generatePublicKey(encodedPublicKey: String): PublicKey? {
+    private fun generatePublicKey(): PublicKey? {
         return try {
-            val decodedKey = Base64.decode(encodedPublicKey, Base64.DEFAULT)
+            val decodedKey = Base64.decode(BuildConfig.PLAY_LICENSE_PUBLIC_KEY, Base64.DEFAULT)
             val keyFactory = KeyFactory.getInstance("RSA")
             keyFactory.generatePublic(X509EncodedKeySpec(decodedKey))
         } catch (_: Exception) {

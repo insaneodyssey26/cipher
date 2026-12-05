@@ -32,7 +32,7 @@ object PdfGenerator {
         accountName: String? = null,
         sentinelToken: String? = null
     ) {
-        if (sentinelToken == null || sentinelToken.isBlank()) {
+        if (sentinelToken.isNullOrBlank()) {
             return
         }
         val document = PdfDocument()
@@ -378,12 +378,12 @@ object PdfGenerator {
         val merchantBoxHeight = 120f
         dashCanvas.drawRoundRect(marginX, currentY, rightMargin, currentY + merchantBoxHeight, 8f, 8f, headerBackgroundPaint)
 
-        if (topMerchantsList.isNotEmpty() && totalExpense > 0) {
+        if (topMerchantsList.isNotEmpty()) {
             val maxMerchantRows = topMerchantsList.size.coerceAtMost(4)
             val merchantRowSpacing = (merchantBoxHeight - 16f) / maxMerchantRows
             val maxMerchantAmount = topMerchantsList.first().second
 
-            topMerchantsList.forEachIndexed { mIdx, (merchant, amount) ->
+            topMerchantsList.forEachIndexed { mIdx, [merchant, amount] ->
                 val rowY = currentY + 18f + (mIdx * merchantRowSpacing)
                 val merchantName = if (merchant.length > 24) merchant.take(22) + ".." else merchant
                 
@@ -437,7 +437,7 @@ object PdfGenerator {
             "SAVINGS RATIO" to "$savingsRate% of inflow retained"
         )
 
-        metrics.forEachIndexed { index, (label, valText) ->
+        metrics.forEachIndexed { index, [label, valText] ->
             val col = index % gridCols
             val row = index / gridCols
             val boxX = marginX + (col * (gridBoxWidth + gridSpacing))

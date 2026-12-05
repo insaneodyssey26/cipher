@@ -4,6 +4,8 @@ package com.masum.cipher.ui.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import com.masum.cipher.core.util.AppFormatters
+import kotlin.math.abs
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -177,7 +179,7 @@ class StatsWidget : GlanceAppWidget() {
                         .clickable(actionStartActivity<MainActivity>()),
                     verticalAlignment = Alignment.Vertical.CenterVertically
                 ) {
-                    val formattedNet = com.masum.cipher.core.util.AppFormatters.formatCompactCurrency(kotlin.math.abs(net), currencySymbol)
+                    val formattedNet = AppFormatters.formatCompactCurrency(abs(net), currencySymbol)
                     val signedNet = if (netPositive) "+$formattedNet" else "-$formattedNet"
                     Text(
                         text = signedNet,
@@ -201,7 +203,7 @@ class StatsWidget : GlanceAppWidget() {
                     Row(modifier = GlanceModifier.fillMaxWidth()) {
                         Column(modifier = GlanceModifier.defaultWeight()) {
                             Text(
-                                text = "↓ ${com.masum.cipher.core.util.AppFormatters.formatCompactCurrency(income, currencySymbol)}",
+                                text = "↓ ${AppFormatters.formatCompactCurrency(income, currencySymbol)}",
                                 style = TextStyle(
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
@@ -212,7 +214,7 @@ class StatsWidget : GlanceAppWidget() {
                         Spacer(GlanceModifier.width(4.dp))
                         Column(modifier = GlanceModifier.defaultWeight()) {
                             Text(
-                                text = "↑ ${com.masum.cipher.core.util.AppFormatters.formatCompactCurrency(spent, currencySymbol)}",
+                                text = "↑ ${AppFormatters.formatCompactCurrency(spent, currencySymbol)}",
                                 style = TextStyle(
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,

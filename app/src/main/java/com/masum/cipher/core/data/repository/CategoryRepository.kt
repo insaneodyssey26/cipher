@@ -21,9 +21,6 @@ class CategoryRepository @Inject constructor(
     fun getAllCustomCategoriesFlow(): Flow<List<CustomCategoryEntity>> =
         customCategoryDao.getAllCustomCategoriesFlow()
 
-    suspend fun getAllCustomCategories(): List<CustomCategoryEntity> =
-        customCategoryDao.getAllCustomCategories()
-
     suspend fun addCustomCategory(name: String, iconName: String, colorHex: Long): Long {
         val entity = CustomCategoryEntity(
             name = name.trim(),

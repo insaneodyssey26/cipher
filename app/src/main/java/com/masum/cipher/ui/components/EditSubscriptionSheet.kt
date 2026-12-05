@@ -1,10 +1,8 @@
 package com.masum.cipher.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import com.masum.cipher.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,28 +12,21 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.masum.cipher.ui.components.CipherSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -109,7 +99,7 @@ fun EditSubscriptionSheet(
     var nextExpectedDate by remember { androidx.compose.runtime.mutableLongStateOf(subscription?.nextExpectedDate ?: System.currentTimeMillis()) }
     var showDatePicker by remember { mutableStateOf(false) }
     
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 
     val consumeOverscrollConnection = remember {
         object : NestedScrollConnection {
@@ -243,12 +233,12 @@ fun EditSubscriptionSheet(
                     .padding(horizontal = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
             ) {
-                listOf("Monthly" to 30, "Quarterly" to 90, "Yearly" to 365).forEach { (label, days) ->
+                listOf("Monthly" to 30, "Quarterly" to 90, "Yearly" to 365).forEach { [label, days] ->
                     FormSelectableChip(
                         label = label,
                         selected = !customMode && frequencyDays == days.toString(),
                         accent = accent,
-                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                        onClick = { AppHaptics.tick()
                             customMode = false
                             frequencyDays = days.toString()
                         }
@@ -258,7 +248,7 @@ fun EditSubscriptionSheet(
                     label = "Custom",
                     selected = customMode,
                     accent = accent,
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { AppHaptics.tick()
                         customMode = true
                         frequencyDays = ((customCount.toIntOrNull() ?: 1).coerceAtLeast(1) * customUnit).toString()
                     }
@@ -305,12 +295,12 @@ fun EditSubscriptionSheet(
                                     .padding(start = 18.dp, end = 18.dp, bottom = 16.dp),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                listOf("Days" to 1, "Weeks" to 7, "Months" to 30, "Years" to 365).forEach { (label, unitDays) ->
+                                listOf("Days" to 1, "Weeks" to 7, "Months" to 30, "Years" to 365).forEach { [label, unitDays] ->
                                     FormSelectableChip(
                                         label = label,
                                         selected = customUnit == unitDays,
                                         accent = accent,
-                                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                                        onClick = { AppHaptics.tick()
                                             customUnit = unitDays
                                             frequencyDays = ((customCount.toIntOrNull() ?: 1).coerceAtLeast(1) * unitDays).toString()
                                         }
@@ -326,7 +316,7 @@ fun EditSubscriptionSheet(
                         value = AppFormatters.getDay().format(Date(nextExpectedDate)),
                         placeholder = "",
                         accent = accent,
-                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showDatePicker = true }
+                        onClick = { AppHaptics.tick(); showDatePicker = true }
                     )
                     FormHairline()
                     FormLabelValueRow(
@@ -335,7 +325,7 @@ fun EditSubscriptionSheet(
                         value = selectedCategory.titleRes?.let { stringResource(it) } ?: selectedCategory.displayName,
                         placeholder = "",
                         accent = selectedCategory.color,
-                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); categoryExpanded = !categoryExpanded },
+                        onClick = { AppHaptics.tick(); categoryExpanded = !categoryExpanded },
                         trailing = {
                             val chevron by androidx.compose.animation.core.animateFloatAsState(
                                 targetValue = if (categoryExpanded) 180f else 0f,
@@ -367,7 +357,7 @@ fun EditSubscriptionSheet(
                                     label = if (category.titleRes != null) stringResource(category.titleRes) else category.displayName,
                                     selected = category.name == selectedCategory.name,
                                     accent = category.color,
-                                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                                    onClick = { AppHaptics.tick()
                                         selectedCategory = category
                                         categoryExpanded = false
                                     },
@@ -394,7 +384,7 @@ fun EditSubscriptionSheet(
                     onDismissRequest = { showDatePicker = false },
                     confirmButton = {
                         TextButton(
-                            onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                            onClick = { AppHaptics.tick()
                                 datePickerState.selectedDateMillis?.let { pickedUtcMillis ->
                                     val utcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
                                         timeInMillis = pickedUtcMillis
@@ -414,7 +404,7 @@ fun EditSubscriptionSheet(
                     },
                     dismissButton = {
                         TextButton(
-                            onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showDatePicker = false }
+                            onClick = { AppHaptics.tick(); showDatePicker = false }
                         ) {
                             Text(stringResource(R.string.cancel))
                         }
@@ -434,7 +424,7 @@ fun EditSubscriptionSheet(
                 text = if (isEditing) "Save changes" else "Add subscription",
                 enabled = isValid,
                 accent = accent,
-                onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                onClick = { AppHaptics.tick()
                     val freq = frequencyDays.toIntOrNull()?.coerceAtLeast(1) ?: 30
                     if (isValid) onConfirm(merchant, parsedAmount, selectedCategory.name, freq, nextExpectedDate)
                 }

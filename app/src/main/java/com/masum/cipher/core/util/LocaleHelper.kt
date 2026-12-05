@@ -2,6 +2,7 @@ package com.masum.cipher.core.util
 
 import android.content.Context
 import android.content.res.Configuration
+import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import java.util.Locale
@@ -23,7 +24,7 @@ object LocaleHelper {
         val locale = Locale.forLanguageTag(languageCode)
         Locale.setDefault(locale)
         val config = Configuration(context.resources.configuration)
-        config.setLocales(android.os.LocaleList(locale))
+        config.setLocales(LocaleList(locale))
         return context.createConfigurationContext(config)
     }
 
@@ -33,7 +34,7 @@ object LocaleHelper {
         }
         val locale = Locale.forLanguageTag(languageCode)
         val config = Configuration(context.resources.configuration)
-        config.setLocales(android.os.LocaleList(locale))
+        config.setLocales(LocaleList(locale))
         return config
     }
 }

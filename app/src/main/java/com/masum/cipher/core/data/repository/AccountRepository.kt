@@ -24,10 +24,6 @@ class AccountRepository @Inject constructor(
 
     suspend fun getAccountById(id: Long): AccountEntity? = accountDao.getAccountById(id)
 
-    fun getAccountByIdFlow(id: Long): Flow<AccountEntity?> = accountDao.getAccountByIdFlow(id)
-
-    suspend fun getDefaultAccount(): AccountEntity? = accountDao.getDefaultAccount()
-
     suspend fun createAccount(account: AccountEntity): Long = transactionRunner.run {
         val id = accountDao.insertAccount(account)
         if (account.isDefault) {
@@ -55,8 +51,6 @@ class AccountRepository @Inject constructor(
         accountDao.setAccountAsDefault(id)
         accountDao.clearOtherDefaults(id)
     }
-
-    suspend fun getAccountCount(): Int = accountDao.getAccountCount()
 }
 
 private const val FALLBACK_ACCOUNT_ID = 1L

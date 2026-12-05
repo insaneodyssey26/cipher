@@ -1,6 +1,7 @@
 package com.masum.cipher.core.worker
 
 import android.content.Context
+import kotlinx.coroutines.CancellationException
 import androidx.core.net.toUri
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -79,7 +80,7 @@ class AutoBackupWorker(
             } else {
                 Result.retry()
             }
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             e.printStackTrace()

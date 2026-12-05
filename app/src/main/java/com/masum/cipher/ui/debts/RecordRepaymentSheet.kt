@@ -41,9 +41,11 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -91,7 +93,9 @@ fun RecordRepaymentSheet(
     onDismiss: () -> Unit,
     onConfirm: (amount: Double, timestamp: Long, accountId: Long?, note: String?, syncLedger: Boolean) -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden
+    )
     val coroutineScope = rememberCoroutineScope()
     val view = LocalView.current
     val focusManager = LocalFocusManager.current
@@ -99,7 +103,7 @@ fun RecordRepaymentSheet(
     val locale = LocalLocale.current.platformLocale
 
     var amountText by remember { mutableStateOf("") }
-    var timestamp by remember { mutableStateOf(System.currentTimeMillis()) }
+    var timestamp by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var selectedAccountId by remember { mutableStateOf(debtItem.accountId ?: accounts.firstOrNull { it.isDefault }?.id ?: accounts.firstOrNull()?.id) }
     var noteText by remember { mutableStateOf("") }
     var syncLedger by remember { mutableStateOf(false) }
@@ -123,7 +127,7 @@ fun RecordRepaymentSheet(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
                 TextButton(
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick()
                         timestamp = datePickerState.selectedDateMillis ?: System.currentTimeMillis()
                         showDatePicker = false
                     }
@@ -285,7 +289,7 @@ fun RecordRepaymentSheet(
                         "Full" to fullAmount
                     )
 
-                    chips.forEach { (label, amt) ->
+                    chips.forEach { [label, amt] ->
                         Box(
                             modifier = Modifier
                                 .weight(1f)

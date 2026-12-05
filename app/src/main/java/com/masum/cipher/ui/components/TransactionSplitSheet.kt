@@ -58,7 +58,8 @@ import com.masum.cipher.ui.components.CipherSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -223,7 +224,7 @@ fun TransactionSplitSheet(
         }
     }
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val scrollState = rememberScrollState()
 
     val consumeOverscrollConnection = remember {
@@ -502,7 +503,7 @@ fun TransactionSplitSheet(
                 )
 
                 Row(modifier = Modifier.fillMaxSize()) {
-                    modes.forEachIndexed { _, (mode, label) ->
+                    modes.forEachIndexed { _, [mode, label] ->
                         val isSelected = splitMode == mode
                         Box(
                             modifier = Modifier

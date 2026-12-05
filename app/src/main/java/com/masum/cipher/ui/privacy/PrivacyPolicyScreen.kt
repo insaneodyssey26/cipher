@@ -28,14 +28,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -67,7 +63,6 @@ import com.masum.cipher.ui.components.ambientBackdrop
 import com.masum.cipher.core.util.performVibrate
 import com.masum.cipher.ui.theme.DMSans
 import compose.icons.LucideIcons
-import compose.icons.lucideicons.ArrowLeft
 import compose.icons.lucideicons.ArrowRight
 import compose.icons.lucideicons.Database
 import compose.icons.lucideicons.FolderDown
@@ -117,12 +112,13 @@ fun PrivacyPolicyScreen(onNavigateBack: () -> Unit) {
                     .padding(4.dp)
             ) {
                 val tabWidth = maxWidth / tabs.size
-                val scrollProgress = pagerState.currentPage + pagerState.currentPageOffsetFraction
-                val indicatorOffset = tabWidth * scrollProgress
 
                 Box(
                     modifier = Modifier
-                        .offset { IntOffset(indicatorOffset.roundToPx(), 0) }
+                        .offset {
+                            val scrollProgress = pagerState.currentPage + pagerState.currentPageOffsetFraction
+                            IntOffset((tabWidth * scrollProgress).roundToPx(), 0)
+                        }
                         .width(tabWidth)
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(50))
@@ -285,7 +281,7 @@ private fun PrivacyPolicyPage(onSwitchToTerms: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     FilledTonalButton(
-                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick()
                             val intent = Intent(Intent.ACTION_VIEW, "https://github.com/insaneodyssey26/cipher".toUri())
                             context.startActivity(intent)
                         },
@@ -406,7 +402,7 @@ private fun TermsOfServicePage(onSwitchToPrivacy: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     FilledTonalButton(
-                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick()
                             val intent = Intent(Intent.ACTION_SENDTO, "mailto:skmasumali.dev@gmail.com".toUri())
                             context.startActivity(intent)
                         },

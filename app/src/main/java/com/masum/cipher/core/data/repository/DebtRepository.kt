@@ -45,24 +45,6 @@ class DebtRepository @Inject constructor(
         }
     }
 
-    fun getDebtItemById(id: Long): Flow<DebtItem?> {
-        return combine(
-            debtDao.getDebtByIdFlow(id),
-            debtDao.getRepaymentsForDebt(id),
-            accountDao.getAllAccountsFlow()
-        ) { debt, repayments, accounts ->
-            if (debt == null) null
-            else {
-                val accountMap = accounts.associateBy { it.id }
-                DebtItem(
-                    debt = debt,
-                    repayments = repayments,
-                    accountName = debt.accountId?.let { accountMap[it]?.name }
-                )
-            }
-        }
-    }
-
     suspend fun createDebt(
         personName: String,
         amount: Double,
@@ -181,10 +163,6 @@ class DebtRepository @Inject constructor(
             }
             debtDao.updateDebt(debt.copy(remainingAmount = 0.0, isSettled = true))
         }
-    }
-
-    suspend fun updateDebt(debt: DebtEntity) {
-        debtDao.updateDebt(debt)
     }
 
     suspend fun updateDebtDetails(
@@ -369,8 +347,4 @@ class DebtRepository @Inject constructor(
         }
         widgetSyncManager.syncWidget()
     }
-
-    fun getTotalLentRemaining(): Flow<Double> = debtDao.getTotalLentRemaining()
-
-    fun getTotalBorrowedRemaining(): Flow<Double> = debtDao.getTotalBorrowedRemaining()
 }
