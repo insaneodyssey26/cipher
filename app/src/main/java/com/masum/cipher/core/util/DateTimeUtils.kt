@@ -1,13 +1,13 @@
 package com.masum.cipher.core.util
 
+import com.masum.cipher.core.domain.model.TimeRange
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.temporal.TemporalAdjusters
+import java.time.temporal.ChronoUnit
 
 object DateTimeUtils {
-    fun currentMonthStart(zoneId: ZoneId = ZoneId.systemDefault()): Long {
-        return LocalDate.now(zoneId)
-            .with(TemporalAdjusters.firstDayOfMonth())
+    fun currentMonthStart(zoneId: ZoneId = ZoneId.systemDefault(), budgetStartDay: Int = 1, today: LocalDate = LocalDate.now(zoneId)): Long {
+        return TimeRange.cycleStartDate(today, budgetStartDay)
             .atStartOfDay(zoneId)
             .toInstant()
             .toEpochMilli()
@@ -20,10 +20,15 @@ object DateTimeUtils {
             .toEpochMilli()
     }
 
-    fun remainingDaysInMonth(zoneId: ZoneId = ZoneId.systemDefault()): Int {
-        val today = LocalDate.now(zoneId)
-        val lengthOfMonth = today.lengthOfMonth()
-        return (lengthOfMonth - today.dayOfMonth + 1).coerceAtLeast(1)
+    fun remainingDaysInMonth(zoneId: ZoneId = ZoneId.systemDefault(), budgetStartDay: Int = 1, today: LocalDate = LocalDate.now(zoneId)): Int {
+        val cycleStart = TimeRange.cycleStartDate(today, budgetStartDay)
+        val nextCycleStart = TimeRange.nextCycleStartDate(cycleStart, budgetStartDay)
+        return ChronoUnit.DAYS.between(today, nextCycleStart).toInt().coerceAtLeast(1)
+    }
+
+    fun elapsedDaysInMonth(zoneId: ZoneId = ZoneId.systemDefault(), budgetStartDay: Int = 1, today: LocalDate = LocalDate.now(zoneId)): Int {
+        val cycleStart = TimeRange.cycleStartDate(today, budgetStartDay)
+        return (ChronoUnit.DAYS.between(cycleStart, today).toInt() + 1).coerceAtLeast(1)
     }
 
     fun utcEpochMillisToLocalStartOfDay(utcEpochMillis: Long, localZoneId: ZoneId = ZoneId.systemDefault()): Long {

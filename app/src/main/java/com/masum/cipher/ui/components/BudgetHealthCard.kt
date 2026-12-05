@@ -20,25 +20,21 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.masum.cipher.ui.components.CipherSheet
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -46,34 +42,34 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlin.math.abs
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.masum.cipher.R
 import com.masum.cipher.core.util.performVibrate
 import com.masum.cipher.ui.theme.EmeraldIncome
-import com.masum.cipher.ui.theme.Lato
 import com.masum.cipher.ui.theme.RoseExpense
-import com.masum.cipher.ui.theme.Typography
 import compose.icons.LucideIcons
+import compose.icons.lucideicons.Calendar
 import compose.icons.lucideicons.Check
+import compose.icons.lucideicons.ChevronRight
 import compose.icons.lucideicons.Plus
-import compose.icons.lucideicons.Settings
-import compose.icons.lucideicons.Target
-import compose.icons.lucideicons.Trash2
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -83,6 +79,7 @@ fun BudgetHealthCard(
     budget: Double,
     income: Double = 0.0,
     isDynamicBudget: Boolean = false,
+    budgetStartDay: Int = 1,
     currencySymbol: String = "₹",
     targetAccountName: String? = null,
     onEditBudgetClick: () -> Unit,
@@ -107,10 +104,8 @@ fun BudgetHealthCard(
     ) {
         if (budget > 0) {
             val effectiveBudget = if (isDynamicBudget) budget + income else budget
-            val now = Calendar.getInstance()
-            val daysInMonth = now.getActualMaximum(Calendar.DAY_OF_MONTH)
-            val currentDay = now.get(Calendar.DAY_OF_MONTH)
-            val daysRemaining = (daysInMonth - currentDay + 1).coerceAtLeast(1)
+            val currentDay = com.masum.cipher.core.util.DateTimeUtils.elapsedDaysInMonth(budgetStartDay = budgetStartDay)
+            val daysRemaining = com.masum.cipher.core.util.DateTimeUtils.remainingDaysInMonth(budgetStartDay = budgetStartDay)
             val remainingBudget = effectiveBudget - spent
             val progress = (spent / effectiveBudget).toFloat().coerceIn(0f, 1f)
             val animatedProgress by animateFloatAsState(
@@ -201,7 +196,7 @@ fun BudgetHealthCard(
                     "Spent" to money(spent),
                     "Safe / day" to money(safeSpendPerDay),
                     "Your pace" to money(currentDailyPace)
-                ).forEachIndexed { index, (label, value) ->
+                ).forEachIndexed { index, [label, value] ->
                     Column(
                         modifier = Modifier.weight(1f),
                         horizontalAlignment = when (index) { 0 -> Alignment.Start; 1 -> Alignment.CenterHorizontally; else -> Alignment.End },
@@ -275,15 +270,16 @@ fun BudgetHealthCard(
 fun EditBudgetDialog(
     currentBudget: Double,
     isDynamicBudget: Boolean = false,
+    currentBudgetStartDay: Int = 1,
     currentMonthIncome: Double = 0.0,
     currencySymbol: String = "₹",
     accounts: List<com.masum.cipher.core.data.local.entity.AccountEntity> = emptyList(),
     selectedAccountId: Long? = null,
     onDismiss: () -> Unit,
-    onConfirm: (Double, Boolean, Long?) -> Unit,
+    onConfirm: (Double, Boolean, Long?, Int) -> Unit,
     isHapticsEnabled: Boolean = true
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val coroutineScope = rememberCoroutineScope()
     var budgetInput by remember {
         mutableStateOf(if (currentBudget > 0) currentBudget.toInt().toString() else "")
@@ -293,6 +289,12 @@ fun EditBudgetDialog(
     }
     var chosenAccountId by remember {
         mutableStateOf(selectedAccountId)
+    }
+    var selectedStartDay by remember {
+        mutableStateOf(currentBudgetStartDay.coerceIn(1, 31))
+    }
+    var showCycleSheet by remember {
+        mutableStateOf(false)
     }
     val view = LocalView.current
     val focusManager = LocalFocusManager.current
@@ -350,7 +352,7 @@ fun EditBudgetDialog(
                             .background(MaterialTheme.colorScheme.error.copy(alpha = 0.10f))
                             .clickable {
                                 view.performVibrate(isHapticsEnabled, isLongPress = false)
-                                onConfirm(0.0, false, null)
+                                onConfirm(0.0, false, null, selectedStartDay)
                                 closeWithAnimation()
                             }
                             .padding(horizontal = 14.dp, vertical = 8.dp)
@@ -435,7 +437,7 @@ fun EditBudgetDialog(
                         listOf(
                             Triple(false, stringResource(R.string.fixed_limit_title), stringResource(R.string.fixed_limit_desc)),
                             Triple(true, stringResource(R.string.dynamic_budget_title), stringResource(R.string.dynamic_budget_desc))
-                        ).forEachIndexed { index, (dynamic, title, desc) ->
+                        ).forEachIndexed { index, [dynamic, title, desc] ->
                             if (index == 1) FormHairline()
                             FormRow(onClick = {
                                 view.performVibrate(isHapticsEnabled, isLongPress = false)
@@ -503,6 +505,17 @@ fun EditBudgetDialog(
                         )
                     }
                 }
+
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    FormEyebrow(text = stringResource(R.string.budget_cycle_header), modifier = Modifier.padding(start = 4.dp))
+                    BudgetCycleRowCard(
+                        selectedDay = selectedStartDay,
+                        accent = accent,
+                        locale = locale,
+                        isHapticsEnabled = isHapticsEnabled,
+                        onClick = { showCycleSheet = true }
+                    )
+                }
             }
 
             FormPrimaryButton(
@@ -512,10 +525,330 @@ fun EditBudgetDialog(
                 background = androidx.compose.ui.graphics.Color.Transparent,
                 onClick = {
                     view.performVibrate(isHapticsEnabled, isLongPress = false)
-                    onConfirm(budgetInput.toDoubleOrNull() ?: 0.0, selectedIsDynamic, chosenAccountId)
+                    onConfirm(budgetInput.toDoubleOrNull() ?: 0.0, selectedIsDynamic, chosenAccountId, selectedStartDay)
                     closeWithAnimation()
                 }
             )
         }
     }
+
+    if (showCycleSheet) {
+        BudgetCycleSheet(
+            initialDay = selectedStartDay,
+            isHapticsEnabled = isHapticsEnabled,
+            onDismiss = { showCycleSheet = false },
+            onConfirm = { day ->
+                selectedStartDay = day
+                showCycleSheet = false
+            }
+        )
+    }
+}
+
+@Composable
+private fun BudgetCycleRowCard(
+    selectedDay: Int,
+    accent: Color,
+    locale: java.util.Locale,
+    isHapticsEnabled: Boolean,
+    onClick: () -> Unit
+) {
+    val view = LocalView.current
+    val dm = com.masum.cipher.ui.theme.DMSans
+    val cycleRange = remember(selectedDay) {
+        com.masum.cipher.core.domain.model.TimeRange.from(
+            com.masum.cipher.core.domain.model.TimePeriod.THIS_MONTH,
+            budgetStartDay = selectedDay
+        )
+    }
+    val dayFormatter = remember(locale) { com.masum.cipher.core.util.AppFormatters.getDay(locale) }
+    val cyclePreview = remember(cycleRange, locale) {
+        "${dayFormatter.format(java.util.Date(cycleRange.startTime))} – ${dayFormatter.format(java.util.Date(cycleRange.endTime))}"
+    }
+
+    FormGroup {
+        FormRow(onClick = {
+            view.performVibrate(isHapticsEnabled, isLongPress = false)
+            onClick()
+        }) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(accent.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = LucideIcons.Calendar,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.budget_cycle_start_title),
+                        style = androidx.compose.ui.text.TextStyle(fontFamily = dm, fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.budget_cycle_preview, cyclePreview),
+                        style = androidx.compose.ui.text.TextStyle(fontFamily = dm, fontSize = 12.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(accent.copy(alpha = 0.14f))
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = formatOrdinalDay(selectedDay, locale),
+                            style = androidx.compose.ui.text.TextStyle(fontFamily = dm, fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
+                            color = accent
+                        )
+                    }
+                    Icon(
+                        imageVector = LucideIcons.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BudgetCycleSheet(
+    initialDay: Int,
+    isHapticsEnabled: Boolean = true,
+    onDismiss: () -> Unit,
+    onConfirm: (Int) -> Unit
+) {
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    val coroutineScope = rememberCoroutineScope()
+    val view = LocalView.current
+    val locale = LocalLocale.current.platformLocale
+    val dm = com.masum.cipher.ui.theme.DMSans
+    val accent = MaterialTheme.colorScheme.primary
+    val safeInitial = initialDay.coerceIn(1, 31)
+    var selectedDay by remember { mutableIntStateOf(safeInitial) }
+
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = safeInitial - 1)
+    val snapBehavior = rememberSnapFlingBehavior(lazyListState = listState)
+
+    val centerDay by remember {
+        derivedStateOf {
+            val layoutInfo = listState.layoutInfo
+            val viewportCenter = (layoutInfo.viewportStartOffset + layoutInfo.viewportEndOffset) / 2
+            layoutInfo.visibleItemsInfo
+                .minByOrNull { abs((it.offset + it.size / 2) - viewportCenter) }
+                ?.index
+                ?.plus(1)
+                ?.coerceIn(1, 31)
+                ?: selectedDay
+        }
+    }
+
+    LaunchedEffect(listState) {
+        snapshotFlow { centerDay }
+            .distinctUntilChanged()
+            .collect { day ->
+                if (day != selectedDay) {
+                    selectedDay = day
+                    view.performVibrate(isHapticsEnabled, isLongPress = false)
+                }
+            }
+    }
+
+    val cycleRange = remember(selectedDay) {
+        com.masum.cipher.core.domain.model.TimeRange.from(
+            com.masum.cipher.core.domain.model.TimePeriod.THIS_MONTH,
+            budgetStartDay = selectedDay
+        )
+    }
+    val dayFormatter = remember(locale) { com.masum.cipher.core.util.AppFormatters.getDay(locale) }
+    val startLabel = remember(cycleRange, locale) { dayFormatter.format(java.util.Date(cycleRange.startTime)) }
+    val endLabel = remember(cycleRange, locale) { dayFormatter.format(java.util.Date(cycleRange.endTime)) }
+
+    val closeWithAnimation: () -> Unit = {
+        coroutineScope.launch {
+            sheetState.hide()
+        }.invokeOnCompletion {
+            if (!sheetState.isVisible) {
+                onDismiss()
+            }
+        }
+    }
+
+    CipherSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = stringResource(R.string.budget_cycle_start_title),
+                style = androidx.compose.ui.text.TextStyle(fontFamily = dm, fontWeight = FontWeight.Medium, fontSize = 14.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(Modifier.height(6.dp))
+
+            Text(
+                text = formatOrdinalDay(selectedDay, locale),
+                style = androidx.compose.ui.text.TextStyle(fontFamily = dm, fontWeight = FontWeight.Bold, fontSize = 42.sp, letterSpacing = (-1.2).sp),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Spacer(Modifier.height(4.dp))
+
+            Text(
+                text = "$startLabel – $endLabel",
+                style = androidx.compose.ui.text.TextStyle(fontFamily = dm, fontWeight = FontWeight.Medium, fontSize = 14.sp),
+                color = accent
+            )
+
+            Spacer(Modifier.height(22.dp))
+
+            val itemHeight = 48.dp
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(itemHeight * 3),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(itemHeight)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                )
+
+                LazyColumn(
+                    state = listState,
+                    flingBehavior = snapBehavior,
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = itemHeight),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(itemHeight * 3),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    items(count = 31, key = { it + 1 }) { index ->
+                        val day = index + 1
+                        val isCenter = day == selectedDay
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(itemHeight)
+                                .clickable(
+                                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                    indication = null
+                                ) {
+                                    coroutineScope.launch {
+                                        listState.animateScrollToItem(index)
+                                    }
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = formatOrdinalDay(day, locale),
+                                style = androidx.compose.ui.text.TextStyle(
+                                    fontFamily = dm,
+                                    fontWeight = if (isCenter) FontWeight.SemiBold else FontWeight.Normal,
+                                    fontSize = if (isCenter) 20.sp else 16.sp
+                                ),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.graphicsLayer {
+                                    alpha = if (isCenter) 1f else 0.34f
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(18.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                listOf(
+                    1 to stringResource(R.string.budget_cycle_preset_1st),
+                    15 to formatOrdinalDay(15, locale),
+                    25 to formatOrdinalDay(25, locale)
+                ).forEach { [day, label] ->
+                    val isSelected = selectedDay == day
+                    Text(
+                        text = label,
+                        style = androidx.compose.ui.text.TextStyle(
+                            fontFamily = dm,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 13.sp
+                        ),
+                        color = if (isSelected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(
+                                if (isSelected) accent.copy(alpha = 0.12f)
+                                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f)
+                            )
+                            .clickable {
+                                view.performVibrate(isHapticsEnabled, isLongPress = false)
+                                coroutineScope.launch {
+                                    listState.animateScrollToItem(day - 1)
+                                }
+                            }
+                            .padding(horizontal = 14.dp, vertical = 8.dp)
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            FormPrimaryButton(
+                text = stringResource(R.string.action_done),
+                enabled = true,
+                accent = accent,
+                background = Color.Transparent,
+                onClick = {
+                    view.performVibrate(isHapticsEnabled, isLongPress = false)
+                    onConfirm(selectedDay)
+                    closeWithAnimation()
+                }
+            )
+        }
+    }
+}
+
+fun formatOrdinalDay(day: Int, locale: java.util.Locale = java.util.Locale.getDefault()): String {
+    if (locale.language != "en") return day.toString()
+    val suffix = when {
+        day in 11..13 -> "th"
+        day % 10 == 1 -> "st"
+        day % 10 == 2 -> "nd"
+        day % 10 == 3 -> "rd"
+        else -> "th"
+    }
+    return "$day$suffix"
 }

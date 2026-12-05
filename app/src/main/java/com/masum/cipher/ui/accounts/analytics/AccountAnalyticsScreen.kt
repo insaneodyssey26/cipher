@@ -41,7 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.masum.cipher.R
 import com.masum.cipher.ui.components.ambientBackdrop
@@ -76,7 +76,6 @@ fun AccountAnalyticsScreen(
     viewModel: AccountAnalyticsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     val view = LocalView.current
     val locale = Locale.getDefault()
 
@@ -147,7 +146,7 @@ fun AccountAnalyticsScreen(
                 if (account != null) {
                     val accountColor = try {
                         Color(account.colorHex)
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         MaterialTheme.colorScheme.primary
                     }
 

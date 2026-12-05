@@ -864,4 +864,8 @@
     <string name="currency_custom_name_label">Anzeigename (Optional)</string>
     <string name="action_got_it">Verstanden</string>
     <string name="budget_amount_placeholder">z. B. 10000</string>
+    <string name="budget_cycle_header">BUDGETZYKLUS</string>
+    <string name="budget_cycle_start_title">Starttag des Zyklus</string>
+    <string name="budget_cycle_preview">Aktueller Zyklus: %1$s</string>
+    <string name="budget_cycle_preset_1st">1. (Standard)</string>
 </resources>

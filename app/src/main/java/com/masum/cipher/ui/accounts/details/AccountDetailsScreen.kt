@@ -37,7 +37,8 @@ import com.masum.cipher.ui.components.CipherSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,7 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.masum.cipher.R
 import com.masum.cipher.ui.components.ambientBackdrop
@@ -95,7 +96,6 @@ import compose.icons.lucideicons.TrendingUp
 import compose.icons.lucideicons.X
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountDetailsScreen(
     accountId: Long,
@@ -874,13 +874,11 @@ fun AccountDetailsScreen(
     }
 
     activeSplittingTx?.let { (tx, existingParticipants) ->
-        val participants = if (existingParticipants.isEmpty()) {
+        val participants = existingParticipants.ifEmpty {
             listOf(
                 SplitParticipant(name = "You", amount = tx.amount / 2, isCurrentUser = true),
                 SplitParticipant(name = "Friend", amount = tx.amount / 2, isCurrentUser = false)
             )
-        } else {
-            existingParticipants
         }
 
         TransactionSplitSheet(
@@ -951,7 +949,9 @@ private fun AccountExportBottomSheet(
     onExportCsv: () -> Unit,
     onExportPdf: () -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden
+    )
 
     CipherSheet(
         onDismissRequest = onDismiss,

@@ -8,7 +8,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Date
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
@@ -87,9 +86,6 @@ object AppFormatters {
     fun formatFullDate(timestamp: Long, zoneId: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String =
         getFullDateFormatter(locale).format(Instant.ofEpochMilli(timestamp).atZone(zoneId))
 
-    fun formatMonthYear(timestamp: Long, zoneId: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String =
-        getMonthYearFormatter(locale).format(Instant.ofEpochMilli(timestamp).atZone(zoneId))
-
     fun formatDateTime(timestamp: Long, zoneId: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String =
         getDateTimeFormatter(locale).format(Instant.ofEpochMilli(timestamp).atZone(zoneId))
 
@@ -103,17 +99,11 @@ object AppFormatters {
     fun getDay(locale: Locale = Locale.getDefault()): SimpleDateFormat =
         SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMd"), locale)
 
-    fun getShortDate(locale: Locale = Locale.getDefault()): SimpleDateFormat =
-        SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "yyyyMMMd"), locale)
-
     fun getFullDate(locale: Locale = Locale.getDefault()): SimpleDateFormat = 
         SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "yyyyMMMMd"), locale)
 
     fun getMonthYearFormat(locale: Locale = Locale.getDefault()): SimpleDateFormat =
         SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "yyyyMMMM"), locale)
-
-    fun getMonthYearShortFormat(locale: Locale = Locale.getDefault()): SimpleDateFormat =
-        SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "yyyyMMM"), locale)
 
     fun getPeriodLabel(
         period: com.masum.cipher.core.domain.model.TimePeriod,
@@ -132,6 +122,7 @@ object AppFormatters {
             }
         }
         val today = LocalDate.now(zoneId)
+        val budgetStartDay = context?.let { com.masum.cipher.core.data.local.pref.UserPreferences(it).getCachedBudgetStartDay() } ?: 1
         return when (period) {
             com.masum.cipher.core.domain.model.TimePeriod.THIS_WEEK -> {
                 context?.getString(R.string.period_this_week) ?: "This Week"
@@ -140,10 +131,20 @@ object AppFormatters {
                 context?.getString(R.string.period_last_week) ?: "Last Week"
             }
             com.masum.cipher.core.domain.model.TimePeriod.THIS_MONTH -> {
-                getMonthYearFormatter(locale).format(today)
+                if (budgetStartDay > 1) {
+                    val range = com.masum.cipher.core.domain.model.TimeRange.from(period, zoneId = zoneId, locale = locale, budgetStartDay = budgetStartDay)
+                    "${formatDay(range.startTime, zoneId, locale)} – ${formatDay(range.endTime, zoneId, locale)}"
+                } else {
+                    getMonthYearFormatter(locale).format(today)
+                }
             }
             com.masum.cipher.core.domain.model.TimePeriod.LAST_MONTH -> {
-                getMonthYearFormatter(locale).format(today.minusMonths(1))
+                if (budgetStartDay > 1) {
+                    val range = com.masum.cipher.core.domain.model.TimeRange.from(period, zoneId = zoneId, locale = locale, budgetStartDay = budgetStartDay)
+                    "${formatDay(range.startTime, zoneId, locale)} – ${formatDay(range.endTime, zoneId, locale)}"
+                } else {
+                    getMonthYearFormatter(locale).format(today.minusMonths(1))
+                }
             }
             com.masum.cipher.core.domain.model.TimePeriod.THIS_YEAR -> {
                 getYearFormatter(locale).format(today)

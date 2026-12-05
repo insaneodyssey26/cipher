@@ -872,4 +872,8 @@
     <string name="currency_custom_name_label">প্রদর্শিত নাম (ঐচ্ছিক)</string>
     <string name="action_got_it">বুঝেছি</string>
     <string name="budget_amount_placeholder">যেমন 10000</string>
+    <string name="budget_cycle_header">বাজেট চক্র</string>
+    <string name="budget_cycle_start_title">চক্র শুরুর দিন</string>
+    <string name="budget_cycle_preview">বর্তমান চক্র: %1$s</string>
+    <string name="budget_cycle_preset_1st">১ তারিখ (ডিফল্ট)</string>
 </resources>

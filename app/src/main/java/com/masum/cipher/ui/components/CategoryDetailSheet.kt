@@ -3,9 +3,7 @@ package com.masum.cipher.ui.components
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import com.masum.cipher.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,11 +19,9 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -34,17 +30,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.masum.cipher.ui.components.CipherSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,7 +49,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -86,10 +79,7 @@ import com.masum.cipher.ui.theme.Lato
 import com.masum.cipher.ui.theme.RoseExpense
 import com.masum.cipher.ui.theme.Typography
 import compose.icons.LucideIcons
-import compose.icons.lucideicons.Plus
-import compose.icons.lucideicons.Settings
 import compose.icons.lucideicons.Target
-import compose.icons.lucideicons.X
 import java.util.Calendar
 import kotlinx.coroutines.launch
 
@@ -99,7 +89,7 @@ private data class CategoryMerchantSpend(
     val count: Int
 )
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryDetailSheet(
     categoryData: DashboardContract.CategoryData,
@@ -154,10 +144,11 @@ fun CategoryDetailSheet(
             .take(5)
     }
 
-    val now = Calendar.getInstance()
-    val daysInMonth = now.getActualMaximum(Calendar.DAY_OF_MONTH)
-    val currentDay = now.get(Calendar.DAY_OF_MONTH)
-    val daysRemaining = (daysInMonth - currentDay + 1).coerceAtLeast(1)
+    val categoryContext = androidx.compose.ui.platform.LocalContext.current
+    val budgetStartDay = remember(categoryContext) {
+        com.masum.cipher.core.data.local.pref.UserPreferences(categoryContext).getCachedBudgetStartDay()
+    }
+    val daysRemaining = com.masum.cipher.core.util.DateTimeUtils.remainingDaysInMonth(budgetStartDay = budgetStartDay)
 
     val remainingBudget = categoryBudget - totalSpent
     val safeDailySpend = if (remainingBudget > 0) remainingBudget / daysRemaining else 0.0
@@ -187,18 +178,7 @@ fun CategoryDetailSheet(
         )
     }
 
-    val coroutineScope = rememberCoroutineScope()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
-    val closeWithAnimation: () -> Unit = {
-        coroutineScope.launch {
-            sheetState.hide()
-        }.invokeOnCompletion {
-            if (!sheetState.isVisible) {
-                onDismiss()
-            }
-        }
-    }
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 
     val consumeOverscrollConnection = remember {
         object : NestedScrollConnection {
@@ -377,7 +357,7 @@ fun CategoryDetailSheet(
                         "Average" to AppFormatters.formatCompactCurrency(avgSpend, currencySymbol = currencySymbol),
                         "Largest" to AppFormatters.formatCompactCurrency(maxSpend, currencySymbol = currencySymbol),
                         "Count" to txCount.toString()
-                    ).forEachIndexed { index, (label, value) ->
+                    ).forEachIndexed { index, [label, value] ->
                         Column(
                             modifier = Modifier.weight(1f),
                             horizontalAlignment = when (index) { 0 -> Alignment.Start; 1 -> Alignment.CenterHorizontally; else -> Alignment.End },

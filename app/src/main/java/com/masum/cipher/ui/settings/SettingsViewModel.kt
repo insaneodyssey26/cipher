@@ -1,6 +1,7 @@
 package com.masum.cipher.ui.settings
 
 import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.viewModelScope
 import com.masum.cipher.R
 import com.masum.cipher.core.data.local.dao.TransactionDao
@@ -14,13 +15,15 @@ import com.masum.cipher.core.domain.usecase.ImportDataUseCase
 import com.masum.cipher.core.domain.usecase.UpdateSettingsUseCase
 import com.masum.cipher.core.mvi.BaseViewModel
 import com.masum.cipher.core.security.KeystoreManager
+import com.masum.cipher.core.updates.DownloadProgress
+import com.masum.cipher.core.updates.GitHubUpdateManager
+import com.masum.cipher.core.updates.UpdateManager
 import com.masum.cipher.core.worker.AutoBackupScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Calendar
 import javax.inject.Inject
 
 @HiltViewModel
@@ -37,7 +40,8 @@ class SettingsViewModel @Inject constructor(
     private val keystoreManager: KeystoreManager,
     private val autoBackupScheduler: AutoBackupScheduler,
     private val transactionDao: TransactionDao,
-    private val accountDao: com.masum.cipher.core.data.local.dao.AccountDao
+    private val accountDao: com.masum.cipher.core.data.local.dao.AccountDao,
+    private val sessionManager: com.masum.cipher.core.domain.SessionManager
 ) : BaseViewModel<SettingsContract.State, SettingsContract.Intent, SettingsContract.Effect>(
     initialState = SettingsContract.State(
         currencyCode = userPreferences.getCachedCurrencyCode(),
@@ -45,7 +49,7 @@ class SettingsViewModel @Inject constructor(
         isPro = userPreferences.isCachedPro(),
         proTier = userPreferences.getCachedProTier(),
         proExpiresAtEpochMs = userPreferences.getCachedProExpiresAt(),
-        isInstalledFromPlayStore = com.masum.cipher.core.updates.UpdateManager.isInstalledFromPlayStore(context)
+        isInstalledFromPlayStore = UpdateManager.isInstalledFromPlayStore(context)
     )
 ) {
 
@@ -73,7 +77,8 @@ class SettingsViewModel @Inject constructor(
             is SettingsContract.Intent.SetAutoLockTimeout -> updateAutoLockTimeout(intent.timeout)
             is SettingsContract.Intent.SetCurrency -> updateCurrency(intent.code, intent.symbol)
             is SettingsContract.Intent.SetAppLanguage -> updateAppLanguage(intent.languageCode)
-            is SettingsContract.Intent.SetMonthlyBudget -> updateMonthlyBudget(intent.amount, intent.isDynamic, intent.accountId)
+            is SettingsContract.Intent.SetMonthlyBudget -> updateMonthlyBudget(intent.amount, intent.isDynamic, intent.accountId, intent.budgetStartDay)
+            is SettingsContract.Intent.SetBudgetStartDay -> updateBudgetStartDay(intent.day)
             is SettingsContract.Intent.ClearAllData -> clearAllData()
             is SettingsContract.Intent.ExportData -> exportData(intent.uri, intent.password)
             is SettingsContract.Intent.ImportData -> importData(intent.uri, intent.password, intent.clearExisting)
@@ -112,13 +117,7 @@ class SettingsViewModel @Inject constructor(
                     accountDao.getAllAccounts()
                 }
                 val monthIncome = withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    val start = Calendar.getInstance().apply {
-                        set(Calendar.DAY_OF_MONTH, 1)
-                        set(Calendar.HOUR_OF_DAY, 0)
-                        set(Calendar.MINUTE, 0)
-                        set(Calendar.SECOND, 0)
-                        set(Calendar.MILLISECOND, 0)
-                    }.timeInMillis
+                    val start = com.masum.cipher.core.util.DateTimeUtils.currentMonthStart(budgetStartDay = settings.budgetStartDay)
                     if (settings.budgetAccountId != null) {
                         transactionDao.sumIncomeSinceForAccount(start, settings.budgetAccountId)
                     } else {
@@ -147,6 +146,7 @@ class SettingsViewModel @Inject constructor(
                         currencySymbol = settings.currencySymbol,
                         appLanguage = settings.appLanguage,
                         monthlyBudget = settings.monthlyBudget,
+                        budgetStartDay = settings.budgetStartDay,
                         budgetAccountId = settings.budgetAccountId,
                         accounts = accounts,
                         isDynamicBudgetEnabled = settings.isDynamicBudgetEnabled,
@@ -265,11 +265,22 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { updateSettingsUseCase.autoLockTimeout(timeout) }
     }
 
-    private fun updateMonthlyBudget(amount: Double, isDynamic: Boolean, accountId: Long?) {
+    private fun updateMonthlyBudget(amount: Double, isDynamic: Boolean, accountId: Long?, budgetStartDay: Int? = null) {
         viewModelScope.launch {
             updateSettingsUseCase.monthlyBudget(amount)
             updateSettingsUseCase.dynamicBudget(isDynamic)
             updateSettingsUseCase.budgetAccountId(accountId)
+            if (budgetStartDay != null) {
+                updateSettingsUseCase.budgetStartDay(budgetStartDay)
+                sessionManager.setBudgetStartDay(budgetStartDay)
+            }
+        }
+    }
+
+    private fun updateBudgetStartDay(day: Int) {
+        viewModelScope.launch {
+            updateSettingsUseCase.budgetStartDay(day)
+            sessionManager.setBudgetStartDay(day)
         }
     }
 
@@ -327,7 +338,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    private fun exportCsv(uri: android.net.Uri) {
+    private fun exportCsv(uri: Uri) {
         viewModelScope.launch {
             updateState { copy(isExportingCsv = true) }
             val result = exportCsvUseCase(uri)
@@ -338,7 +349,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    private fun exportPdf(uri: android.net.Uri) {
+    private fun exportPdf(uri: Uri) {
         viewModelScope.launch {
             updateState { copy(isExportingPdf = true) }
             val result = exportPdfUseCase(uri)
@@ -353,7 +364,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    private fun exportData(uri: android.net.Uri, password: CharArray) {
+    private fun exportData(uri: Uri, password: CharArray) {
         viewModelScope.launch {
             updateState { copy(isExporting = true) }
             val result = exportDataUseCase(uri, password)
@@ -364,7 +375,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    private fun importData(uri: android.net.Uri, password: CharArray, clearExisting: Boolean) {
+    private fun importData(uri: Uri, password: CharArray, clearExisting: Boolean) {
         viewModelScope.launch {
             updateState { copy(isImporting = true) }
             val result = importDataUseCase(uri, password, clearExisting)
@@ -392,7 +403,7 @@ class SettingsViewModel @Inject constructor(
     private fun checkForAppUpdates() {
         viewModelScope.launch {
             updateState { copy(isCheckingUpdate = true) }
-            val checkResult = com.masum.cipher.core.updates.GitHubUpdateManager.checkForUpdate()
+            val checkResult = GitHubUpdateManager.checkForUpdate()
             updateState {
                 copy(
                     isCheckingUpdate = false,
@@ -408,19 +419,19 @@ class SettingsViewModel @Inject constructor(
     private fun downloadAndInstallUpdate(downloadUrl: String) {
         viewModelScope.launch {
             updateState { copy(downloadPercent = 0, downloadError = null) }
-            com.masum.cipher.core.updates.GitHubUpdateManager.downloadApk(
+            GitHubUpdateManager.downloadApk(
                 context = context,
                 downloadUrl = downloadUrl
             ) { progress ->
                 when (progress) {
-                    is com.masum.cipher.core.updates.DownloadProgress.Progress -> {
+                    is DownloadProgress.Progress -> {
                         updateState { copy(downloadPercent = progress.percent) }
                     }
-                    is com.masum.cipher.core.updates.DownloadProgress.Success -> {
+                    is DownloadProgress.Success -> {
                         updateState { copy(downloadPercent = null, updateCheckResult = null) }
-                        com.masum.cipher.core.updates.GitHubUpdateManager.installApk(context, progress.apkFile)
+                        GitHubUpdateManager.installApk(context, progress.apkFile)
                     }
-                    is com.masum.cipher.core.updates.DownloadProgress.Error -> {
+                    is DownloadProgress.Error -> {
                         updateState { copy(downloadPercent = null, downloadError = progress.message) }
                         emitEffect(SettingsContract.Effect.ShowToast("Update download failed: ${progress.message}"))
                     }

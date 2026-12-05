@@ -908,4 +908,8 @@
     <string name="currency_custom_name_label">Display Name (Optional)</string>
     <string name="action_got_it">Got it</string>
     <string name="budget_amount_placeholder">e.g. 10000</string>
+    <string name="budget_cycle_header">BUDGET CYCLE</string>
+    <string name="budget_cycle_start_title">Cycle Start Day</string>
+    <string name="budget_cycle_preview">Current cycle: %1$s</string>
+    <string name="budget_cycle_preset_1st">1st (Default)</string>
 </resources>

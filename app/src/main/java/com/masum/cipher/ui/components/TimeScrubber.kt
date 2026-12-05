@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,6 +32,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import com.masum.cipher.core.data.local.pref.UserPreferences
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,7 +83,7 @@ fun TimeSelectorDropdown(
 ) {
     var showDialog by remember { mutableStateOf(false) }
     var showDateRangePicker by remember { mutableStateOf(false) }
-    val view = androidx.compose.ui.platform.LocalView.current
+    val view = LocalView.current
     val locale = LocalLocale.current.platformLocale
     val rotation by animateFloatAsState(targetValue = if (showDialog) 180f else 0f, label = "caret_rot")
 
@@ -241,7 +245,7 @@ fun TimeSelectorDropdown(
 
                             Spacer(modifier = Modifier.height(18.dp))
 
-                            val context = androidx.compose.ui.platform.LocalContext.current
+                            val context = LocalContext.current
                             val periods = listOf(
                                 Pair(TimePeriod.THIS_MONTH, Pair(LucideIcons.Calendar, getPeriodDateSubtitle(TimePeriod.THIS_MONTH, context, locale))),
                                 Pair(TimePeriod.LAST_MONTH, Pair(LucideIcons.Clock, getPeriodDateSubtitle(TimePeriod.LAST_MONTH, context, locale))),
@@ -466,7 +470,7 @@ fun TimeSelectorDropdown(
                 initialDisplayedMonthMillis = initialStart ?: System.currentTimeMillis(),
                 yearRange = (currentYear - 5)..(currentYear + 2)
             )
-            val datePickerColors = androidx.compose.material3.DatePickerDefaults.colors(
+            val datePickerColors = DatePickerDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.surface,
                 titleContentColor = MaterialTheme.colorScheme.onSurface,
                 headlineContentColor = MaterialTheme.colorScheme.onSurface,
@@ -523,7 +527,7 @@ fun TimeSelectorDropdown(
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showDateRangePicker = false }) {
+                    TextButton(onClick = { AppHaptics.tick(); showDateRangePicker = false }) {
                         Text(
                             text = stringResource(R.string.cancel),
                             style = Typography.labelLarge.copy(fontFamily = Lato),
@@ -572,7 +576,8 @@ fun TimeSelectorDropdown(
 
 
 private fun getPeriodDateSubtitle(period: TimePeriod, context: android.content.Context? = null, locale: Locale = Locale.getDefault()): String {
-    val range = TimeRange.from(period)
+    val budgetStartDay = context?.let { UserPreferences(it).getCachedBudgetStartDay() } ?: 1
+    val range = TimeRange.from(period, budgetStartDay = budgetStartDay)
     val sdf = AppFormatters.getDay(locale)
     val sdfYear = SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "yyyy"), locale)
     return when (period) {
@@ -580,8 +585,12 @@ private fun getPeriodDateSubtitle(period: TimePeriod, context: android.content.C
             "${sdf.format(Date(range.startTime))} – ${sdf.format(Date(range.endTime))}"
         }
         TimePeriod.THIS_MONTH, TimePeriod.LAST_MONTH -> {
-            val sdfMonth = SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMM"), locale)
-            sdfMonth.format(Date(range.startTime))
+            if (budgetStartDay > 1) {
+                "${sdf.format(Date(range.startTime))} – ${sdf.format(Date(range.endTime))}"
+            } else {
+                val sdfMonth = SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMM"), locale)
+                sdfMonth.format(Date(range.startTime))
+            }
         }
         TimePeriod.THIS_YEAR -> {
             sdfYear.format(Date(range.startTime))

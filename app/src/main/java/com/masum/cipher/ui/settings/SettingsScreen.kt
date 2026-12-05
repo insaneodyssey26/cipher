@@ -8,13 +8,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import com.masum.cipher.R
+import com.masum.cipher.ui.components.AppHaptics
 import com.masum.cipher.ui.components.ambientBackdrop
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.masum.cipher.ui.components.clickable
-import androidx.compose.foundation.gestures.animateScrollBy
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.detectTapGestures
 import kotlinx.coroutines.launch
@@ -42,7 +41,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -63,7 +61,8 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -95,7 +94,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
@@ -120,15 +118,14 @@ import compose.icons.lucideicons.Activity
 import compose.icons.lucideicons.BellRing
 import compose.icons.lucideicons.BookOpen
 import compose.icons.lucideicons.Bug
+import compose.icons.lucideicons.Calendar
 import compose.icons.lucideicons.CalendarClock
 import compose.icons.lucideicons.Check
 import compose.icons.lucideicons.ChevronDown
-import compose.icons.lucideicons.ChevronLeft
 import compose.icons.lucideicons.ChevronRight
 import compose.icons.lucideicons.Clock
 import compose.icons.lucideicons.Copy
 import compose.icons.lucideicons.Crown
-import compose.icons.lucideicons.Download
 import compose.icons.lucideicons.CloudDownload
 import compose.icons.lucideicons.CloudUpload
 import compose.icons.lucideicons.Coffee
@@ -139,7 +136,6 @@ import compose.icons.lucideicons.FileSpreadsheet
 import compose.icons.lucideicons.FileText
 import compose.icons.lucideicons.FolderDown
 import compose.icons.lucideicons.FolderSync
-import compose.icons.lucideicons.Gift
 import compose.icons.lucideicons.Github
 import compose.icons.lucideicons.Globe
 import compose.icons.lucideicons.Info
@@ -156,7 +152,6 @@ import compose.icons.lucideicons.Settings
 import compose.icons.lucideicons.Shapes
 import compose.icons.lucideicons.ShieldCheck
 import compose.icons.lucideicons.Smartphone
-import compose.icons.lucideicons.Sparkles
 import compose.icons.lucideicons.Star
 import compose.icons.lucideicons.Sun
 import compose.icons.lucideicons.Target
@@ -192,6 +187,7 @@ fun SettingsScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showTimeoutDialog by remember { mutableStateOf(false) }
     var showBudgetDialog by remember { mutableStateOf(false) }
+    var showBudgetCycleSheet by remember { mutableStateOf(false) }
     var showCurrencyDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showCrashLogDialog by remember { mutableStateOf(false) }
@@ -1144,16 +1140,28 @@ Column(modifier = Modifier.fillMaxWidth()) {
             }
 if (matchGoals) {
 SettingsSection(stringResource(R.string.settings_financial_goals), icon = LucideIcons.Target, isHapticsEnabled = state.isHapticsEnabled, isExpanded = expandedSection == "FINANCIAL GOALS" || query.isNotBlank(), onToggle = { expandedSection = if (expandedSection == "FINANCIAL GOALS") null else "FINANCIAL GOALS" }) {
-                if (matchBudget) VaultSettingsItem(
-                    isHapticsEnabled = state.isHapticsEnabled,
-                    icon = LucideIcons.Wallet,
-                    title = stringResource(R.string.monthly_budget_title),
-                    value = if (state.monthlyBudget > 0) "${state.currencySymbol}${state.monthlyBudget.toInt()} (${if (state.isDynamicBudgetEnabled) stringResource(R.string.budget_dynamic) else stringResource(R.string.budget_fixed)})" else stringResource(R.string.no_limit_set),
-                    onClick = {
-                        view.performVibrate(state.isHapticsEnabled, isLongPress = true)
-                        showBudgetDialog = true
-                    }
-                )
+                if (matchBudget) {
+                    VaultSettingsItem(
+                        isHapticsEnabled = state.isHapticsEnabled,
+                        icon = LucideIcons.Wallet,
+                        title = stringResource(R.string.monthly_budget_title),
+                        value = if (state.monthlyBudget > 0) "${state.currencySymbol}${state.monthlyBudget.toInt()} (${if (state.isDynamicBudgetEnabled) stringResource(R.string.budget_dynamic) else stringResource(R.string.budget_fixed)})" else stringResource(R.string.no_limit_set),
+                        onClick = {
+                            view.performVibrate(state.isHapticsEnabled, isLongPress = true)
+                            showBudgetDialog = true
+                        }
+                    )
+                    VaultSettingsItem(
+                        isHapticsEnabled = state.isHapticsEnabled,
+                        icon = LucideIcons.Calendar,
+                        title = stringResource(R.string.budget_cycle_start_title),
+                        value = com.masum.cipher.ui.components.formatOrdinalDay(state.budgetStartDay, java.util.Locale.getDefault()),
+                        onClick = {
+                            view.performVibrate(state.isHapticsEnabled, isLongPress = true)
+                            showBudgetCycleSheet = true
+                        }
+                    )
+                }
             }
 
             }
@@ -1243,7 +1251,7 @@ SettingsSection(stringResource(R.string.settings_data_backup), icon = LucideIcon
                     title = stringResource(R.string.enable_auto_backup_title),
                     description = stringResource(R.string.enable_auto_backup_desc),
                     checked = state.autoBackupEnabled,
-                    onCheckedChange = { com.masum.cipher.ui.components.AppHaptics.tick(); 
+                    onCheckedChange = { AppHaptics.tick() 
                         if (it) {
                             showAutoBackupPasswordSetupDialog = true
                         } else {
@@ -1316,7 +1324,7 @@ SettingsSection(stringResource(R.string.settings_about_support), icon = LucideIc
                     icon = LucideIcons.Star,
                     title = stringResource(R.string.rate_play_store_title),
                     subtitle = stringResource(R.string.rate_play_store_desc),
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { AppHaptics.tick()
                         try {
                             context.startActivity(Intent(Intent.ACTION_VIEW, "market://details?id=com.masum.cipher".toUri()))
                         } catch (_: android.content.ActivityNotFoundException) {
@@ -1330,7 +1338,7 @@ SettingsSection(stringResource(R.string.settings_about_support), icon = LucideIc
                 if (matchFeedback) VaultSettingsItem(
                     icon = LucideIcons.MessagesSquare,
                     title = stringResource(R.string.feedback_title),
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { AppHaptics.tick()
                         val intent = Intent(Intent.ACTION_VIEW, "https://tally.so/r/gDz7NK".toUri())
                         context.startActivity(intent)
                     }
@@ -1340,7 +1348,7 @@ SettingsSection(stringResource(R.string.settings_about_support), icon = LucideIc
                     title = stringResource(R.string.check_updates_title),
                     subtitle = if (state.isInstalledFromPlayStore) stringResource(R.string.check_updates_desc) else "Check for the latest updates on GitHub",
                     loading = state.isCheckingUpdate,
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { AppHaptics.tick()
                         if (state.isInstalledFromPlayStore) {
                             try {
                                 context.startActivity(Intent(Intent.ACTION_VIEW, "market://details?id=com.masum.cipher".toUri()))
@@ -1356,13 +1364,13 @@ SettingsSection(stringResource(R.string.settings_about_support), icon = LucideIc
                     icon = LucideIcons.Bug,
                     title = stringResource(R.string.diagnostics_title),
                     subtitle = stringResource(R.string.diagnostics_desc),
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showCrashLogDialog = true }
+                    onClick = { AppHaptics.tick(); showCrashLogDialog = true }
                 )
                 if (matchContact) VaultSettingsItem(
                     icon = LucideIcons.Mail,
                     title = stringResource(R.string.contact_dev_title),
                     subtitle = "skmasumali.dev@gmail.com",
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { AppHaptics.tick()
                         val intent = Intent(Intent.ACTION_SENDTO).apply {
                             data = "mailto:skmasumali.dev@gmail.com".toUri()
                             putExtra(Intent.EXTRA_SUBJECT, "Hello from Cipher App!")
@@ -1375,7 +1383,7 @@ SettingsSection(stringResource(R.string.settings_about_support), icon = LucideIc
                     icon = LucideIcons.Github,
                     title = stringResource(R.string.open_source_title),
                     subtitle = "github.com/insaneodyssey26/cipher",
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { AppHaptics.tick()
                         val intent = Intent(Intent.ACTION_VIEW,
                             "https://github.com/insaneodyssey26/cipher".toUri())
                         context.startActivity(intent)
@@ -1390,7 +1398,7 @@ SettingsSection(stringResource(R.string.settings_about_support), icon = LucideIc
                     icon = LucideIcons.Coffee,
                     title = stringResource(R.string.support_dev_title),
                     subtitle = "ko-fi.com/insane_odyssey",
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { AppHaptics.tick()
                         val intent = Intent(Intent.ACTION_VIEW,
                             "https://ko-fi.com/insane_odyssey".toUri())
                         context.startActivity(intent)
@@ -1743,7 +1751,7 @@ Spacer(modifier = Modifier.weight(1f))
             confirmButton = {
                 if (crashLog != null) {
                     TextButton(
-                        onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                        onClick = { AppHaptics.tick()
                             val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                             val clip = android.content.ClipData.newPlainText("Crash Log", crashLog)
                             clipboard.setPrimaryClip(clip)
@@ -1759,7 +1767,7 @@ Spacer(modifier = Modifier.weight(1f))
                 Row {
                     if (crashLog != null) {
                         TextButton(
-                            onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                            onClick = { AppHaptics.tick()
                                 com.masum.cipher.core.util.CrashReporter.clearCrashLog(context)
                                 Toast.makeText(context, "Crash log cleared", Toast.LENGTH_SHORT).show()
                                 showCrashLogDialog = false
@@ -1768,7 +1776,7 @@ Spacer(modifier = Modifier.weight(1f))
                             Text("CLEAR", color = MaterialTheme.colorScheme.error)
                         }
                     }
-                    TextButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); showCrashLogDialog = false }) {
+                    TextButton(onClick = { AppHaptics.tick(); showCrashLogDialog = false }) {
                         Text(if (crashLog == null) "OK" else "CLOSE", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -1853,16 +1861,29 @@ Spacer(modifier = Modifier.weight(1f))
         )
     }
 
+    if (showBudgetCycleSheet) {
+        com.masum.cipher.ui.components.BudgetCycleSheet(
+            initialDay = state.budgetStartDay,
+            isHapticsEnabled = state.isHapticsEnabled,
+            onDismiss = { showBudgetCycleSheet = false },
+            onConfirm = { day ->
+                viewModel.handleIntent(SettingsContract.Intent.SetBudgetStartDay(day))
+                showBudgetCycleSheet = false
+            }
+        )
+    }
+
     if (showBudgetDialog) {
         com.masum.cipher.ui.components.EditBudgetDialog(
             currentBudget = state.monthlyBudget,
             isDynamicBudget = state.isDynamicBudgetEnabled,
+            currentBudgetStartDay = state.budgetStartDay,
             currentMonthIncome = state.thisMonthIncome,
             accounts = state.accounts,
             selectedAccountId = state.budgetAccountId,
             onDismiss = { showBudgetDialog = false },
-            onConfirm = { amount, isDynamic, accountId ->
-                viewModel.handleIntent(SettingsContract.Intent.SetMonthlyBudget(amount, isDynamic, accountId))
+            onConfirm = { amount, isDynamic, accountId, startDay ->
+                viewModel.handleIntent(SettingsContract.Intent.SetMonthlyBudget(amount, isDynamic, accountId, startDay))
                 showBudgetDialog = false
             },
             isHapticsEnabled = state.isHapticsEnabled
@@ -1952,7 +1973,7 @@ Spacer(modifier = Modifier.weight(1f))
                     visualTransformation = if (isBackupPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
-                        IconButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); isBackupPasswordVisible = !isBackupPasswordVisible }) {
+                        IconButton(onClick = { AppHaptics.tick(); isBackupPasswordVisible = !isBackupPasswordVisible }) {
                             Icon(
                                 imageVector = if (isBackupPasswordVisible) LucideIcons.EyeOff else LucideIcons.Eye,
                                 contentDescription = if (isBackupPasswordVisible) "Hide password" else "Show password",
@@ -1979,14 +2000,14 @@ Spacer(modifier = Modifier.weight(1f))
                             description = stringResource(R.string.restore_mode_merge_desc),
                             icon = LucideIcons.FolderSync,
                             isSelected = !restoreClearExisting,
-                            onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); restoreClearExisting = false }
+                            onClick = { AppHaptics.tick(); restoreClearExisting = false }
                         )
                         RestoreOptionCard(
                             title = stringResource(R.string.restore_mode_clean_title),
                             description = stringResource(R.string.restore_mode_clean_desc),
                             icon = LucideIcons.RefreshCw,
                             isSelected = restoreClearExisting,
-                            onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); restoreClearExisting = true }
+                            onClick = { AppHaptics.tick(); restoreClearExisting = true }
                         )
                     }
                 }
@@ -2003,7 +2024,7 @@ Spacer(modifier = Modifier.weight(1f))
             onConfirm = { showTimeoutDialog = false }
         ) {
             Column {
-                timeoutOptions.forEach { (label, value) ->
+                timeoutOptions.forEach { [label, value] ->
                     Row(
                         modifier = Modifier.fillMaxWidth().clickable {
                             viewModel.handleIntent(SettingsContract.Intent.SetAutoLockTimeout(value))
@@ -2077,7 +2098,7 @@ Spacer(modifier = Modifier.weight(1f))
                     visualTransformation = if (isAutoBackupSetupPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
-                        IconButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick(); isAutoBackupSetupPasswordVisible = !isAutoBackupSetupPasswordVisible }) {
+                        IconButton(onClick = { AppHaptics.tick(); isAutoBackupSetupPasswordVisible = !isAutoBackupSetupPasswordVisible }) {
                             Icon(
                                 imageVector = if (isAutoBackupSetupPasswordVisible) LucideIcons.EyeOff else LucideIcons.Eye,
                                 contentDescription = if (isAutoBackupSetupPasswordVisible) "Hide password" else "Show password",
@@ -2529,7 +2550,9 @@ private fun PermissionsHealthSheet(
 ) {
     val context = LocalContext.current
     val view = androidx.compose.ui.platform.LocalView.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden
+    )
     
     var hasNotificationAccess by remember { 
         mutableStateOf(androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)) 

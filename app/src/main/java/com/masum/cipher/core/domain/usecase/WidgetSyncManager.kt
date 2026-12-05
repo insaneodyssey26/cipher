@@ -39,7 +39,7 @@ class WidgetSyncManager @Inject constructor(
         val isDynamic = settings.isDynamicBudgetEnabled
         val budgetAccountId = settings.budgetAccountId
 
-        val start = DateTimeUtils.currentMonthStart()
+        val start = DateTimeUtils.currentMonthStart(budgetStartDay = settings.budgetStartDay)
         val today = DateTimeUtils.todayStart()
         val allSpent = transactionDao.sumExpensesSince(start)
         val allIncome = transactionDao.sumIncomeSince(start)
@@ -49,7 +49,7 @@ class WidgetSyncManager @Inject constructor(
         val dailySpent = if (budgetAccountId != null) transactionDao.sumExpensesSinceForAccount(today, budgetAccountId) else transactionDao.sumExpensesSince(today)
 
         val effectiveBudget = if (isDynamic && baseBudget > 0) baseBudget + income else baseBudget
-        val remainingDays = DateTimeUtils.remainingDaysInMonth()
+        val remainingDays = DateTimeUtils.remainingDaysInMonth(budgetStartDay = settings.budgetStartDay)
         val remainingBudget = (effectiveBudget - spent).coerceAtLeast(0.0)
         val dailyAllowance = if (remainingDays > 0) remainingBudget / remainingDays else remainingBudget
 

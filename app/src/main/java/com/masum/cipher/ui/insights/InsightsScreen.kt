@@ -5,7 +5,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.masum.cipher.ui.components.clickable
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.rememberScrollState
@@ -55,7 +54,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
@@ -68,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.masum.cipher.R
+import com.masum.cipher.ui.components.AppHaptics
 import com.masum.cipher.ui.components.FitText
 import com.masum.cipher.ui.components.ambientBackdrop
 import com.masum.cipher.core.data.local.pref.UserPreferences
@@ -86,14 +85,10 @@ import com.masum.cipher.ui.theme.Typography
 import compose.icons.LucideIcons
 import compose.icons.lucideicons.ArrowUpDown
 import compose.icons.lucideicons.Calendar
-import compose.icons.lucideicons.ChevronLeft
 import compose.icons.lucideicons.ChevronRight
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import com.masum.cipher.ui.accounts.getAccountIconVector
 import com.masum.cipher.ui.theme.DMSans
-import com.masum.cipher.ui.theme.EmeraldIncome
-import com.masum.cipher.ui.theme.RoseExpense
 import compose.icons.lucideicons.Wallet
 import compose.icons.lucideicons.Clock
 import compose.icons.lucideicons.Plus
@@ -126,18 +121,18 @@ fun InsightsScreen(
     var dialogTargetAccountId by remember { androidx.compose.runtime.mutableStateOf<Long?>(null) }
     var selectedCategoryForDetail by remember { androidx.compose.runtime.mutableStateOf<DashboardContract.CategoryData?>(null) }
     var editingTransaction by remember { androidx.compose.runtime.mutableStateOf<com.masum.cipher.core.data.local.entity.TransactionEntity?>(null) }
-    val monthlyBudget = settings?.monthlyBudget ?: 0.0
+    val monthlyBudget = settings.monthlyBudget
     var arrangeTab by remember { androidx.compose.runtime.mutableStateOf<InsightsTab?>(null) }
-    val spendingOrder = remember(settings?.insightsSpendingOrder) {
-        InsightsLayout.resolve(InsightsTab.SPENDING, settings?.insightsSpendingOrder.orEmpty())
+    val spendingOrder = remember(settings.insightsSpendingOrder) {
+        InsightsLayout.resolve(InsightsTab.SPENDING, settings.insightsSpendingOrder.orEmpty())
     }
-    val habitsOrder = remember(settings?.insightsHabitsOrder) {
-        InsightsLayout.resolve(InsightsTab.HABITS, settings?.insightsHabitsOrder.orEmpty())
+    val habitsOrder = remember(settings.insightsHabitsOrder) {
+        InsightsLayout.resolve(InsightsTab.HABITS, settings.insightsHabitsOrder.orEmpty())
     }
     val coroutineScope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
 
-    val isHapticsEnabled = settings?.isHapticsEnabled ?: true
+    val isHapticsEnabled = settings.isHapticsEnabled
 
     if (showAddSubDialog || selectedSubscription != null) {
         com.masum.cipher.ui.components.EditSubscriptionSheet(
@@ -193,21 +188,23 @@ fun InsightsScreen(
         val accountEntities = state.accounts.map { it.entity }
         com.masum.cipher.ui.components.EditBudgetDialog(
             currentBudget = monthlyBudget,
-            isDynamicBudget = settings?.isDynamicBudgetEnabled ?: false,
+            isDynamicBudget = settings.isDynamicBudgetEnabled,
+            currentBudgetStartDay = settings.budgetStartDay,
             currentMonthIncome = state.monthlySummary.income,
             currencySymbol = state.currencySymbol,
             accounts = accountEntities,
-            selectedAccountId = dialogTargetAccountId ?: settings?.budgetAccountId,
+            selectedAccountId = dialogTargetAccountId ?: settings.budgetAccountId,
             onDismiss = { showBudgetDialog = false },
-            onConfirm = { amount, isDynamic, accountId ->
+            onConfirm = { amount, isDynamic, accountId, startDay ->
                 coroutineScope.launch {
                     userPreferences.setMonthlyBudget(amount)
                     userPreferences.setDynamicBudgetEnabled(isDynamic)
                     userPreferences.setBudgetAccountId(accountId)
+                    userPreferences.setBudgetStartDay(startDay)
                     try {
-                        dagger.hilt.android.EntryPointAccessors.fromApplication(context, com.masum.cipher.core.di.WidgetEntryPoint::class.java)
-                            .widgetSyncManager()
-                            .syncWidget()
+                        val entryPoint = dagger.hilt.android.EntryPointAccessors.fromApplication(context, com.masum.cipher.core.di.WidgetEntryPoint::class.java)
+                        entryPoint.sessionManager().setBudgetStartDay(startDay)
+                        entryPoint.widgetSyncManager().syncWidget()
                     } catch (_: Exception) {}
                 }
                 showBudgetDialog = false
@@ -375,7 +372,8 @@ fun InsightsScreen(
                                         }
 
                                         InsightsSection.BUDGET -> {
-                                            val monthStart = remember { com.masum.cipher.core.util.DateTimeUtils.currentMonthStart() }
+                                            val budgetStartDay = settings.budgetStartDay
+                                            val monthStart = remember(budgetStartDay) { com.masum.cipher.core.util.DateTimeUtils.currentMonthStart(budgetStartDay = budgetStartDay) }
                                             val rootAccountId = remember(state.accounts) {
                                                 state.accounts.minByOrNull { it.entity.createdAt }?.id ?: state.accounts.firstOrNull()?.id ?: 1L
                                             }
@@ -470,7 +468,8 @@ fun InsightsScreen(
                                                     spent = pageData.spent,
                                                     budget = monthlyBudget,
                                                     income = pageData.income,
-                                                    isDynamicBudget = settings?.isDynamicBudgetEnabled ?: false,
+                                                    isDynamicBudget = settings.isDynamicBudgetEnabled,
+                                                    budgetStartDay = budgetStartDay,
                                                     currencySymbol = state.currencySymbol,
                                                     targetAccountName = pageData.name,
                                                     onEditBudgetClick = {
@@ -558,7 +557,7 @@ fun InsightsScreen(
                                             ) {
                                                 CategoryAllocationDonut(
                                                     categories = state.categoryBreakdown,
-                                                    categoryBudgets = settings?.categoryBudgets ?: emptyMap(),
+                                                    categoryBudgets = settings.categoryBudgets,
                                                     customCategories = state.customCategories,
                                                     currencySymbol = state.currencySymbol,
                                                     onCategoryClick = { catData ->
@@ -630,7 +629,7 @@ fun InsightsScreen(
         }
         com.masum.cipher.ui.components.CategoryDetailSheet(
             categoryData = catData,
-            categoryBudget = settings?.categoryBudgets?.get(categoryItem.displayName) ?: settings?.categoryBudgets?.get(categoryItem.name) ?: settings?.categoryBudgets?.get(catData.category) ?: 0.0,
+            categoryBudget = settings.categoryBudgets.get(categoryItem.displayName) ?: settings.categoryBudgets.get(categoryItem.name) ?: settings.categoryBudgets.get(catData.category) ?: 0.0,
             transactions = filteredTxs,
             customCategories = state.customCategories,
             currencySymbol = state.currencySymbol,
@@ -692,7 +691,7 @@ fun InsightsScreen(
             },
             confirmButton = {
                 Button(
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { AppHaptics.tick()
                         viewModel.handleIntent(InsightsContract.Intent.SaveMerchantRule(prompt.rawMerchant, prompt.newMerchant))
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
@@ -701,7 +700,7 @@ fun InsightsScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                TextButton(onClick = { AppHaptics.tick()
                     viewModel.handleIntent(InsightsContract.Intent.DismissMerchantRulePrompt)
                 }) {
                     Text(stringResource(R.string.smart_rules_dialog_dismiss), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -732,7 +731,7 @@ fun InsightsScreen(
             },
             confirmButton = {
                 Button(
-                    onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                    onClick = { AppHaptics.tick()
                         viewModel.handleIntent(InsightsContract.Intent.SaveCategoryRule(tx.merchant, tx.category))
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
@@ -741,7 +740,7 @@ fun InsightsScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { com.masum.cipher.ui.components.AppHaptics.tick();
+                TextButton(onClick = { AppHaptics.tick()
                     viewModel.handleIntent(InsightsContract.Intent.DismissCategoryRulePrompt)
                 }) {
                     Text(stringResource(R.string.smart_rules_dialog_dismiss), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -814,7 +813,7 @@ private fun InsightHero(state: InsightsContract.State, onLongPress: (() -> Unit)
                     .clip(RoundedCornerShape(4.dp)),
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                segments.forEach { (amount, color) ->
+                segments.forEach { [amount, color] ->
                     Box(
                         modifier = Modifier
                             .weight(amount.toFloat().coerceAtLeast(0.0001f))
@@ -884,7 +883,7 @@ private fun InsightHero(state: InsightsContract.State, onLongPress: (() -> Unit)
                 Triple(stringResource(R.string.no_spend_streak), pluralStringResource(R.plurals.no_spend_streak_days, state.noSpendStreak, state.noSpendStreak), Alignment.Start),
                 Triple(stringResource(R.string.daily_average), "${AppFormatters.formatCompactCurrency(dailyRunRate, currencySymbol = state.currencySymbol)}/${stringResource(R.string.day_unit)}", Alignment.CenterHorizontally),
                 Triple(stringResource(R.string.avg_txn), AppFormatters.formatCompactCurrency(state.avgTransactionSize, currencySymbol = state.currencySymbol), Alignment.End)
-            ).forEach { (label, value, align) ->
+            ).forEach { [label, value, align] ->
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = align) {
                     Text(
                         text = label.uppercase(),

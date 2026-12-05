@@ -867,4 +867,8 @@
     <string name="currency_custom_name_label">Nazwa wyświetlana (Opcjonalnie)</string>
     <string name="action_got_it">Rozumiem</string>
     <string name="budget_amount_placeholder">np. 10000</string>
+    <string name="budget_cycle_header">CYKL BUDŻETOWY</string>
+    <string name="budget_cycle_start_title">Dzień rozpoczęcia cyklu</string>
+    <string name="budget_cycle_preview">Obecny cykl: %1$s</string>
+    <string name="budget_cycle_preset_1st">1. (Domyślny)</string>
 </resources>

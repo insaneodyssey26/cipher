@@ -39,6 +39,10 @@ class UpdateSettingsUseCase @Inject constructor(
         userPreferences.setMonthlyBudget(amount)
         transactionRepository.refreshWidgets()
     }
+    suspend fun budgetStartDay(day: Int) {
+        userPreferences.setBudgetStartDay(day)
+        transactionRepository.refreshWidgets()
+    }
     suspend fun dynamicBudget(enabled: Boolean) {
         userPreferences.setDynamicBudgetEnabled(enabled)
         transactionRepository.refreshWidgets()

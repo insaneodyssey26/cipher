@@ -865,4 +865,8 @@
     <string name="currency_custom_name_label">Nombre visible (Opcional)</string>
     <string name="action_got_it">Entendido</string>
     <string name="budget_amount_placeholder">ej. 10000</string>
+    <string name="budget_cycle_header">CICLO DE PRESUPUESTO</string>
+    <string name="budget_cycle_start_title">Día de inicio del ciclo</string>
+    <string name="budget_cycle_preview">Ciclo actual: %1$s</string>
+    <string name="budget_cycle_preset_1st">1 (Predeterminado)</string>
 </resources>

@@ -871,4 +871,8 @@
     <string name="currency_custom_name_label">प्रदर्शित नाम (वैकल्पिक)</string>
     <string name="action_got_it">समझ गया</string>
     <string name="budget_amount_placeholder">जैसे 10000</string>
+    <string name="budget_cycle_header">बजट चक्र</string>
+    <string name="budget_cycle_start_title">चक्र शुरू होने का दिन</string>
+    <string name="budget_cycle_preview">वर्तमान चक्र: %1$s</string>
+    <string name="budget_cycle_preset_1st">1 तारीख (डिफ़ॉल्ट)</string>
 </resources>

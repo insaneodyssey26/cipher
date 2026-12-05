@@ -19,4 +19,5 @@ interface WidgetEntryPoint {
     fun transactionDao(): TransactionDao
     fun accountDao(): AccountDao
     fun userPreferences(): UserPreferences
+    fun sessionManager(): com.masum.cipher.core.domain.SessionManager
 }

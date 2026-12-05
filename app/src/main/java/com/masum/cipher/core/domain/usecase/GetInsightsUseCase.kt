@@ -100,7 +100,7 @@ class GetInsightsUseCase @Inject constructor(
                 detectedSubscriptions = allSubscriptions,
                 allTransactions = allTx,
                 topMerchants = calculateTopMerchants(transactions),
-                monthlySummary = calculateMonthlySummary(transactions, settings.budgetAccountId),
+                monthlySummary = calculateMonthlySummary(transactions, settings.budgetAccountId, settings.budgetStartDay),
                 weekdayBreakdown = calculateWeekdayBreakdown(transactions),
                 peakHours = calculatePeakHours(transactions),
                 noSpendStreak = calculateNoSpendStreak(allTx),
@@ -234,17 +234,20 @@ class GetInsightsUseCase @Inject constructor(
             .take(5)
     }
 
-    private fun calculateMonthlySummary(transactions: List<TransactionEntity>, budgetAccountId: Long? = null): InsightsContract.MonthlySummary {
-        val cal = Calendar.getInstance()
-        val currentMonth = cal.get(Calendar.MONTH)
-        val currentYear = cal.get(Calendar.YEAR)
+    private fun calculateMonthlySummary(
+        transactions: List<TransactionEntity>,
+        budgetAccountId: Long? = null,
+        budgetStartDay: Int = 1
+    ): InsightsContract.MonthlySummary {
+        val monthRange = com.masum.cipher.core.domain.model.TimeRange.from(
+            com.masum.cipher.core.domain.model.TimePeriod.THIS_MONTH,
+            budgetStartDay = budgetStartDay
+        )
 
-        val reusableCal = Calendar.getInstance()
         val monthTxs = transactions.filter { tx ->
             if (tx.category.equals("TRANSFER", ignoreCase = true)) return@filter false
             if (budgetAccountId != null && tx.accountId != budgetAccountId) return@filter false
-            reusableCal.timeInMillis = tx.timestamp
-            reusableCal.get(Calendar.MONTH) == currentMonth && reusableCal.get(Calendar.YEAR) == currentYear
+            tx.timestamp in monthRange.startTime..monthRange.endTime
         }
 
         val income = monthTxs.filter { it.isIncome }.sumOf { it.amount }
@@ -309,7 +312,6 @@ class GetInsightsUseCase @Inject constructor(
             set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
             set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
         }
-        val today = todayCal.timeInMillis
         val reusableCal = Calendar.getInstance()
 
         val spendDays = transactions.asSequence()
@@ -323,12 +325,11 @@ class GetInsightsUseCase @Inject constructor(
                 reusableCal.timeInMillis
             }.toSet()
 
-        val cursor = todayCal
         var streak = 0
 
-        while (!spendDays.contains(cursor.timeInMillis) && streak <= 365) {
+        while (!spendDays.contains(todayCal.timeInMillis) && streak <= 365) {
             streak++
-            cursor.add(Calendar.DAY_OF_YEAR, -1)
+            todayCal.add(Calendar.DAY_OF_YEAR, -1)
         }
 
         return streak

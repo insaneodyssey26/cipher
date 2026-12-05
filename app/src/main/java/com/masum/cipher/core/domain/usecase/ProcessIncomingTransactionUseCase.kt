@@ -119,7 +119,7 @@ class ProcessIncomingTransactionUseCase @Inject constructor(
         val isPro = settings?.isPro == true
         val budgetAccountId = settings?.budgetAccountId
 
-        val start = monthStart()
+        val start = monthStart(settings?.budgetStartDay ?: 1)
         val previousSpent = if (budgetAccountId != null) transactionDao.sumExpensesSinceForAccount(start, budgetAccountId) else transactionDao.sumExpensesSince(start)
 
         val resolvedAccountId = transaction.accountId ?: run {
@@ -167,7 +167,7 @@ class ProcessIncomingTransactionUseCase @Inject constructor(
         val baseBudget = settings?.monthlyBudget ?: 0.0
         if (baseBudget <= 0) return
 
-        val start = monthStart()
+        val start = monthStart(settings?.budgetStartDay ?: 1)
         val totalIncome = if (settings?.isDynamicBudgetEnabled == true) {
             if (budgetAccountId != null) transactionDao.sumIncomeSinceForAccount(start, budgetAccountId)
             else transactionDao.sumIncomeSince(start)
@@ -188,7 +188,7 @@ class ProcessIncomingTransactionUseCase @Inject constructor(
         }
     }
 
-    private fun monthStart(): Long = com.masum.cipher.core.util.DateTimeUtils.currentMonthStart()
+    private fun monthStart(budgetStartDay: Int = 1): Long = com.masum.cipher.core.util.DateTimeUtils.currentMonthStart(budgetStartDay = budgetStartDay)
 
     private suspend fun notifyDuplicateIfEnabled(transaction: TransactionEntity) {
         val settings = onGetSettings?.invoke() ?: userPreferences?.settingsFlow?.first()
@@ -274,7 +274,7 @@ class ProcessIncomingTransactionUseCase @Inject constructor(
 
     private fun normalizeMessageText(text: String): String {
         return text.lowercase()
-            .replace(Regex("\\[[^\\]]+\\]"), "")
+            .replace(Regex("\\[[^]]+]"), "")
             .replace(Regex("\\s+"), " ")
             .trim()
     }

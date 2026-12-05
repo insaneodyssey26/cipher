@@ -210,6 +210,10 @@ class UserPreferences @Inject constructor(
         return syncPrefs.getInt("cached_last_seen_whats_new_version_code", 0)
     }
 
+    fun getCachedBudgetStartDay(): Int {
+        return syncPrefs.getInt("cached_budget_start_day", 1).coerceIn(1, 31)
+    }
+
     fun getCachedSettings(): UserSettings {
         val curCode = getCachedCurrencyCode()
         val curSymbol = getCachedCurrencySymbol()
@@ -234,6 +238,7 @@ class UserPreferences @Inject constructor(
             autoLockTimeout = 0L,
             lastStopTime = 0L,
             monthlyBudget = 0.0,
+            budgetStartDay = getCachedBudgetStartDay(),
             hasCompletedOnboarding = isCachedOnboardingCompleted(),
             insightsSpendingOrder = decodeSectionOrder(syncPrefs.getString(CACHED_INSIGHTS_SPENDING_ORDER, null)),
             insightsHabitsOrder = decodeSectionOrder(syncPrefs.getString(CACHED_INSIGHTS_HABITS_ORDER, null)),
@@ -262,6 +267,7 @@ class UserPreferences @Inject constructor(
         val AUTO_LOCK_TIMEOUT = longPreferencesKey("auto_lock_timeout")
         val LAST_STOP_TIME = longPreferencesKey("last_stop_time")
         val MONTHLY_BUDGET = doublePreferencesKey("monthly_budget")
+        val BUDGET_START_DAY = intPreferencesKey("budget_start_day")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val TRACKED_APPS = stringSetPreferencesKey("tracked_apps")
         val ACCENT_COLOR = stringPreferencesKey("accent_color")
@@ -332,6 +338,7 @@ class UserPreferences @Inject constructor(
         }
 
         val resolvedLastSeenVersion = preferences[Keys.LAST_SEEN_WHATS_NEW_VERSION_CODE] ?: if (preferences[Keys.HAS_SEEN_NOTIFICATION_FEATURE] == true) 9 else 0
+        val resolvedBudgetStartDay = (preferences[Keys.BUDGET_START_DAY] ?: 1).coerceIn(1, 31)
 
         syncPrefs.edit()
             .putString("cached_currency_code", curCode)
@@ -345,6 +352,7 @@ class UserPreferences @Inject constructor(
             .putBoolean("cached_navbar_compressed", isNavCompressed)
             .putString("cached_app_theme", parsedTheme.name)
             .putInt("cached_last_seen_whats_new_version_code", resolvedLastSeenVersion)
+            .putInt("cached_budget_start_day", resolvedBudgetStartDay)
             .putString(CACHED_INSIGHTS_SPENDING_ORDER, preferences[Keys.INSIGHTS_SPENDING_ORDER])
             .putString(CACHED_INSIGHTS_HABITS_ORDER, preferences[Keys.INSIGHTS_HABITS_ORDER])
             .apply()
@@ -363,6 +371,7 @@ class UserPreferences @Inject constructor(
             autoLockTimeout = preferences[Keys.AUTO_LOCK_TIMEOUT] ?: 0L,
             lastStopTime = preferences[Keys.LAST_STOP_TIME] ?: 0L,
             monthlyBudget = preferences[Keys.MONTHLY_BUDGET] ?: 0.0,
+            budgetStartDay = resolvedBudgetStartDay,
             budgetAccountId = preferences[Keys.BUDGET_ACCOUNT_ID]?.let { if (it <= 0L) null else it },
             isDynamicBudgetEnabled = preferences[Keys.IS_DYNAMIC_BUDGET_ENABLED] ?: false,
             hasCompletedOnboarding = preferences[Keys.ONBOARDING_COMPLETED] ?: false,
@@ -502,6 +511,12 @@ class UserPreferences @Inject constructor(
 
     suspend fun setMonthlyBudget(amount: Double) {
         context.dataStore.edit { it[Keys.MONTHLY_BUDGET] = amount }
+    }
+
+    suspend fun setBudgetStartDay(day: Int) {
+        val clamped = day.coerceIn(1, 31)
+        syncPrefs.edit().putInt("cached_budget_start_day", clamped).apply()
+        context.dataStore.edit { it[Keys.BUDGET_START_DAY] = clamped }
     }
 
     suspend fun setBudgetAccountId(accountId: Long?) {
@@ -989,6 +1004,7 @@ data class UserSettings(
     val autoLockTimeout: Long,
     val lastStopTime: Long,
     val monthlyBudget: Double,
+    val budgetStartDay: Int = 1,
     val budgetAccountId: Long? = null,
     val hasCompletedOnboarding: Boolean = false,
     val trackedApps: Set<String> = emptySet(),

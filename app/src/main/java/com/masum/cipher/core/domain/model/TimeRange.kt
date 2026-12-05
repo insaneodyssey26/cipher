@@ -2,7 +2,6 @@ package com.masum.cipher.core.domain.model
 
 import androidx.annotation.StringRes
 import com.masum.cipher.R
-import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -30,17 +29,37 @@ data class TimeRange(
     val label: String = period.label
 ) {
     companion object {
+        fun cycleDateForMonth(yearMonth: java.time.YearMonth, startDay: Int): LocalDate {
+            val clampedDay = startDay.coerceIn(1, 31)
+            return yearMonth.atDay(clampedDay.coerceAtMost(yearMonth.lengthOfMonth()))
+        }
+
+        fun cycleStartDate(today: LocalDate, startDay: Int): LocalDate {
+            val currentYm = java.time.YearMonth.from(today)
+            val currentMonthStart = cycleDateForMonth(currentYm, startDay)
+            return if (!today.isBefore(currentMonthStart)) {
+                currentMonthStart
+            } else {
+                cycleDateForMonth(currentYm.minusMonths(1), startDay)
+            }
+        }
+
+        fun nextCycleStartDate(cycleStart: LocalDate, startDay: Int): LocalDate {
+            return cycleDateForMonth(java.time.YearMonth.from(cycleStart).plusMonths(1), startDay)
+        }
+
         fun from(
             period: TimePeriod,
             customStart: Long? = null,
             customEnd: Long? = null,
             zoneId: ZoneId = ZoneId.systemDefault(),
-            locale: Locale = Locale.getDefault()
+            locale: Locale = Locale.getDefault(),
+            budgetStartDay: Int = 1,
+            today: LocalDate = LocalDate.now(zoneId)
         ): TimeRange {
             if (period == TimePeriod.CUSTOM && customStart != null && customEnd != null) {
                 return TimeRange(period, customStart, customEnd, "Custom")
             }
-            val today = LocalDate.now(zoneId)
 
             return when (period) {
                 TimePeriod.THIS_WEEK -> {
@@ -58,15 +77,17 @@ data class TimeRange(
                     TimeRange(period, start, end)
                 }
                 TimePeriod.THIS_MONTH -> {
-                    val startOfMonth = today.withDayOfMonth(1)
+                    val startOfMonth = cycleStartDate(today, budgetStartDay)
+                    val endOfMonth = nextCycleStartDate(startOfMonth, budgetStartDay)
                     val start = startOfMonth.atStartOfDay(zoneId).toInstant().toEpochMilli()
-                    val end = startOfMonth.plusMonths(1).atStartOfDay(zoneId).toInstant().toEpochMilli() - 1
+                    val end = endOfMonth.atStartOfDay(zoneId).toInstant().toEpochMilli() - 1
                     TimeRange(period, start, end)
                 }
                 TimePeriod.LAST_MONTH -> {
-                    val startOfLastMonth = today.minusMonths(1).withDayOfMonth(1)
+                    val currentCycleStart = cycleStartDate(today, budgetStartDay)
+                    val startOfLastMonth = cycleDateForMonth(java.time.YearMonth.from(currentCycleStart).minusMonths(1), budgetStartDay)
                     val start = startOfLastMonth.atStartOfDay(zoneId).toInstant().toEpochMilli()
-                    val end = startOfLastMonth.plusMonths(1).atStartOfDay(zoneId).toInstant().toEpochMilli() - 1
+                    val end = currentCycleStart.atStartOfDay(zoneId).toInstant().toEpochMilli() - 1
                     TimeRange(period, start, end)
                 }
                 TimePeriod.THIS_YEAR -> {
@@ -89,33 +110,41 @@ data class TimeRange(
         fun previousEquivalentRange(
             period: TimePeriod,
             zoneId: ZoneId = ZoneId.systemDefault(),
-            locale: Locale = Locale.getDefault()
+            locale: Locale = Locale.getDefault(),
+            budgetStartDay: Int = 1,
+            nowInstant: Instant = Instant.now()
         ): TimeRange? {
-            val nowInstant = Instant.now()
             val nowZoned = nowInstant.atZone(zoneId)
             val today = nowZoned.toLocalDate()
 
             return when (period) {
                 TimePeriod.THIS_MONTH -> {
-                    val startOfPrevMonth = today.minusMonths(1).withDayOfMonth(1)
-                    val start = startOfPrevMonth.atStartOfDay(zoneId).toInstant().toEpochMilli()
-                    val maxDayInPrevMonth = startOfPrevMonth.lengthOfMonth()
-                    val targetDay = today.dayOfMonth.coerceAtMost(maxDayInPrevMonth)
-                    val end = startOfPrevMonth.withDayOfMonth(targetDay).atTime(23, 59, 59, 999_000_000)
+                    val currentCycleStart = cycleStartDate(today, budgetStartDay)
+                    val prevCycleStart = cycleDateForMonth(java.time.YearMonth.from(currentCycleStart).minusMonths(1), budgetStartDay)
+                    val start = prevCycleStart.atStartOfDay(zoneId).toInstant().toEpochMilli()
+                    val elapsedDays = java.time.temporal.ChronoUnit.DAYS.between(currentCycleStart, today).coerceAtLeast(0L)
+                    val maxPrevEnd = currentCycleStart.minusDays(1)
+                    val prevEndDate = prevCycleStart.plusDays(elapsedDays).let { candidate ->
+                        if (candidate.isAfter(maxPrevEnd)) maxPrevEnd else candidate
+                    }
+                    val end = prevEndDate.atTime(23, 59, 59, 999_000_000)
                         .atZone(zoneId).toInstant().toEpochMilli()
                     TimeRange(TimePeriod.LAST_MONTH, start, end, "vs last month")
                 }
                 TimePeriod.THIS_WEEK -> {
-                    val currentWeekRange = from(TimePeriod.THIS_WEEK, zoneId = zoneId, locale = locale)
+                    val currentWeekRange = from(TimePeriod.THIS_WEEK, zoneId = zoneId, locale = locale, today = today)
                     val elapsedMs = (nowInstant.toEpochMilli() - currentWeekRange.startTime).coerceAtLeast(0L)
                     val lastWeekStart = currentWeekRange.startTime - (7L * 24L * 60L * 60L * 1000L)
                     val lastWeekEnd = lastWeekStart + elapsedMs
                     TimeRange(TimePeriod.LAST_WEEK, lastWeekStart, lastWeekEnd, "vs last week")
                 }
                 TimePeriod.LAST_MONTH -> {
-                    val startOfPriorMonth = today.minusMonths(2).withDayOfMonth(1)
+                    val currentCycleStart = cycleStartDate(today, budgetStartDay)
+                    val prevYm = java.time.YearMonth.from(currentCycleStart)
+                    val startOfPriorMonth = cycleDateForMonth(prevYm.minusMonths(2), budgetStartDay)
+                    val endOfPriorMonth = cycleDateForMonth(prevYm.minusMonths(1), budgetStartDay)
                     val start = startOfPriorMonth.atStartOfDay(zoneId).toInstant().toEpochMilli()
-                    val end = startOfPriorMonth.plusMonths(1).atStartOfDay(zoneId).toInstant().toEpochMilli() - 1
+                    val end = endOfPriorMonth.atStartOfDay(zoneId).toInstant().toEpochMilli() - 1
                     TimeRange(TimePeriod.LAST_MONTH, start, end, "vs prior month")
                 }
                 TimePeriod.LAST_WEEK -> {

@@ -862,4 +862,8 @@
     <string name="currency_custom_name_label">表示名 (任意)</string>
     <string name="action_got_it">了解</string>
     <string name="budget_amount_placeholder">例: 10000</string>
+    <string name="budget_cycle_header">予算サイクル</string>
+    <string name="budget_cycle_start_title">サイクル開始日</string>
+    <string name="budget_cycle_preview">現在のサイクル: %1$s</string>
+    <string name="budget_cycle_preset_1st">1日 (デフォルト)</string>
 </resources>

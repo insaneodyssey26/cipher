@@ -26,23 +26,30 @@ class GetDashboardDataUseCase @Inject constructor(
         filter: DashboardFilter,
         timeRange: com.masum.cipher.core.domain.model.TimeRange
     ): Flow<DashboardContract.State> {
-        val thisMonthRange = com.masum.cipher.core.domain.model.TimeRange.from(com.masum.cipher.core.domain.model.TimePeriod.THIS_MONTH)
-        val previousRange = com.masum.cipher.core.domain.model.TimeRange.previousEquivalentRange(timeRange.period)
-        val prevExpenseFlow = if (previousRange != null) {
-            repository.getTotalExpensesBetween(previousRange.startTime, previousRange.endTime)
-        } else {
-            kotlinx.coroutines.flow.flowOf(null)
-        }
-
-        val rangeStatsFlow = combine(
-            repository.getTotalIncomeBetween(timeRange.startTime, timeRange.endTime),
-            repository.getTotalExpensesBetween(timeRange.startTime, timeRange.endTime),
-            prevExpenseFlow
-        ) { inc, exp, prev ->
-            Triple(inc ?: 0.0, exp ?: 0.0, prev)
+        val rangeStatsFlow = userPreferences.settingsFlow.flatMapLatest { settings ->
+            val previousRange = com.masum.cipher.core.domain.model.TimeRange.previousEquivalentRange(
+                timeRange.period,
+                budgetStartDay = settings.budgetStartDay
+            )
+            val prevExpenseFlow = if (previousRange != null) {
+                repository.getTotalExpensesBetween(previousRange.startTime, previousRange.endTime)
+            } else {
+                kotlinx.coroutines.flow.flowOf(null)
+            }
+            combine(
+                repository.getTotalIncomeBetween(timeRange.startTime, timeRange.endTime),
+                repository.getTotalExpensesBetween(timeRange.startTime, timeRange.endTime),
+                prevExpenseFlow
+            ) { inc, exp, prev ->
+                RangeStatsTuple(inc ?: 0.0, exp ?: 0.0, prev, previousRange?.label)
+            }
         }
 
         val monthStatsFlow = userPreferences.settingsFlow.flatMapLatest { settings ->
+            val thisMonthRange = com.masum.cipher.core.domain.model.TimeRange.from(
+                com.masum.cipher.core.domain.model.TimePeriod.THIS_MONTH,
+                budgetStartDay = settings.budgetStartDay
+            )
             val accountId = settings.budgetAccountId
             val expFlow = if (accountId != null) {
                 repository.getTotalExpensesBetweenForAccount(thisMonthRange.startTime, thisMonthRange.endTime, accountId)
@@ -59,11 +66,11 @@ class GetDashboardDataUseCase @Inject constructor(
             }
         }
 
-        return combine(rangeStatsFlow, monthStatsFlow) { (rangeInc, rangeExp, prevExp), (monthExp, monthInc, settings) ->
+        return combine(rangeStatsFlow, monthStatsFlow) { (rangeInc, rangeExp, prevExp, prevLabel), (monthExp, monthInc, settings) ->
             val rangeBalance = rangeInc - rangeExp
             val (deltaPercent, compLabel) = if (prevExp != null && prevExp > 0.0) {
                 val delta = ((rangeExp - prevExp) / prevExp) * 100.0
-                Pair(delta, previousRange?.label)
+                Pair(delta, prevLabel)
             } else {
                 Pair(null, null)
             }
@@ -161,6 +168,13 @@ class GetDashboardDataUseCase @Inject constructor(
             }
         }
     }
+
+    private data class RangeStatsTuple(
+        val inc: Double,
+        val exp: Double,
+        val prevExp: Double?,
+        val prevLabel: String?
+    )
 
     private data class StateTuple(
         val income: Double,

@@ -56,6 +56,7 @@ data class BackupData(
     val debts: List<DebtEntity> = emptyList(),
     val debtRepayments: List<DebtRepaymentEntity> = emptyList(),
     val monthlyBudget: Double = 0.0,
+    val budgetStartDay: Int? = null,
     val isDynamicBudgetEnabled: Boolean? = null,
     val categoryBudgets: Map<String, Double> = emptyMap(),
     val trackedApps: Set<String> = emptySet(),
@@ -130,6 +131,7 @@ class BackupRepository @Inject constructor(
                 debts = debtDao.getAllDebtsList(),
                 debtRepayments = debtDao.getAllRepaymentsList(),
                 monthlyBudget = settings.monthlyBudget,
+                budgetStartDay = settings.budgetStartDay,
                 isDynamicBudgetEnabled = settings.isDynamicBudgetEnabled,
                 categoryBudgets = settings.categoryBudgets,
                 trackedApps = settings.trackedApps,
@@ -226,6 +228,9 @@ class BackupRepository @Inject constructor(
                 if (data.monthlyBudget > 0) {
                     userPreferences.setMonthlyBudget(data.monthlyBudget)
                 }
+                data.budgetStartDay?.let {
+                    userPreferences.setBudgetStartDay(it)
+                }
                 data.isDynamicBudgetEnabled?.let {
                     userPreferences.setDynamicBudgetEnabled(it)
                 }
@@ -271,11 +276,11 @@ class BackupRepository @Inject constructor(
             Result.success(Unit)
         } catch (e: BackupRestoreException) {
             Result.failure(e)
-        } catch (e: AEADBadTagException) {
+        } catch (_: AEADBadTagException) {
             Result.failure(BackupRestoreException("Incorrect password. Please try again."))
-        } catch (e: SerializationException) {
+        } catch (_: SerializationException) {
             Result.failure(BackupRestoreException("This doesn't look like a valid Cipher backup file."))
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             Result.failure(BackupRestoreException("Restore failed. Please try again."))
         }
     }

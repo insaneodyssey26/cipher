@@ -2,16 +2,21 @@ package com.masum.cipher.ui.settings
 
 import android.net.Uri
 import androidx.compose.runtime.Immutable
+import com.masum.cipher.core.data.local.entity.AccountEntity
+import com.masum.cipher.core.data.local.pref.AccentColor
 import com.masum.cipher.core.data.local.pref.AppTheme
+import com.masum.cipher.core.data.local.pref.AutoBackupFrequency
+import com.masum.cipher.core.domain.model.AppCurrency
 import com.masum.cipher.core.mvi.UiEffect
 import com.masum.cipher.core.mvi.UiIntent
 import com.masum.cipher.core.mvi.UiState
+import com.masum.cipher.core.updates.AppUpdateCheckResult
 
 class SettingsContract {
     sealed class Intent : UiIntent {
         data class UpdateTheme(val theme: AppTheme) : Intent()
         data class UpdateFontScale(val scale: Float) : Intent()
-        data class UpdateAccentColor(val color: com.masum.cipher.core.data.local.pref.AccentColor) : Intent()
+        data class UpdateAccentColor(val color: AccentColor) : Intent()
         data class UpdateCustomAccentColor(val argb: Long) : Intent()
         data class SetBiometricEnabled(val enabled: Boolean) : Intent()
         data class SetAutoLockTimeout(val timeout: Long) : Intent()
@@ -27,7 +32,8 @@ class SettingsContract {
         data class SetHapticsEnabled(val enabled: Boolean) : Intent()
         data class SetCurrency(val code: String, val symbol: String) : Intent()
         data class SetAppLanguage(val languageCode: String) : Intent()
-        data class SetMonthlyBudget(val amount: Double, val isDynamic: Boolean = false, val accountId: Long? = null) : Intent()
+        data class SetMonthlyBudget(val amount: Double, val isDynamic: Boolean = false, val accountId: Long? = null, val budgetStartDay: Int? = null) : Intent()
+        data class SetBudgetStartDay(val day: Int) : Intent()
         object ClearAllData : Intent()
         data class ExportData(val uri: Uri, val password: CharArray) : Intent() {
             override fun equals(other: Any?): Boolean {
@@ -74,7 +80,7 @@ class SettingsContract {
         data class ExportCsv(val uri: Uri) : Intent()
         data class ExportPdf(val uri: Uri) : Intent()
         data class SetAutoBackupEnabled(val enabled: Boolean) : Intent()
-        data class SetAutoBackupFrequency(val frequency: com.masum.cipher.core.data.local.pref.AutoBackupFrequency) : Intent()
+        data class SetAutoBackupFrequency(val frequency: AutoBackupFrequency) : Intent()
         data class SetAutoBackupUri(val uri: String?) : Intent()
         data class SetAutoBackupEncryptedPassword(val password: String?) : Intent()
         data object RevealAutoBackupPassword : Intent()
@@ -89,8 +95,8 @@ class SettingsContract {
     @Immutable
     data class State(
         val theme: AppTheme = AppTheme.SYSTEM,
-        val accentColor: com.masum.cipher.core.data.local.pref.AccentColor = com.masum.cipher.core.data.local.pref.AccentColor.INDIGO,
-        val customAccentColor: Long = com.masum.cipher.core.data.local.pref.AccentColor.CUSTOM.colorValue,
+        val accentColor: AccentColor = AccentColor.INDIGO,
+        val customAccentColor: Long = AccentColor.CUSTOM.colorValue,
         val fontScale: Float = 1.0f,
         val isBiometricEnabled: Boolean = false,
         val autoLockTimeout: Long = 0,
@@ -104,16 +110,17 @@ class SettingsContract {
         val notifyAppUpdates: Boolean = true,
         val notifyDuplicates: Boolean = true,
         val isHapticsEnabled: Boolean = true,
-        val currencyCode: String = com.masum.cipher.core.domain.model.AppCurrency.detectDefault().code,
-        val currencySymbol: String = com.masum.cipher.core.domain.model.AppCurrency.detectDefault().symbol,
+        val currencyCode: String = AppCurrency.detectDefault().code,
+        val currencySymbol: String = AppCurrency.detectDefault().symbol,
         val appLanguage: String = "system",
         val monthlyBudget: Double = 0.0,
+        val budgetStartDay: Int = 1,
         val budgetAccountId: Long? = null,
-        val accounts: List<com.masum.cipher.core.data.local.entity.AccountEntity> = emptyList(),
+        val accounts: List<AccountEntity> = emptyList(),
         val isDynamicBudgetEnabled: Boolean = false,
         val thisMonthIncome: Double = 0.0,
         val autoBackupEnabled: Boolean = false,
-        val autoBackupFrequency: com.masum.cipher.core.data.local.pref.AutoBackupFrequency = com.masum.cipher.core.data.local.pref.AutoBackupFrequency.NEVER,
+        val autoBackupFrequency: AutoBackupFrequency = AutoBackupFrequency.NEVER,
         val autoBackupUri: String? = null,
         val autoBackupEncryptedPassword: String? = null,
         val revealedAutoBackupPassword: String? = null,
@@ -131,13 +138,13 @@ class SettingsContract {
         val showProBadge: Boolean = true,
         val isCheckingUpdate: Boolean = false,
         val isInstalledFromPlayStore: Boolean = true,
-        val updateCheckResult: com.masum.cipher.core.updates.AppUpdateCheckResult? = null,
+        val updateCheckResult: AppUpdateCheckResult? = null,
         val downloadPercent: Int? = null,
         val downloadError: String? = null,
         val message: String? = null
     ) : UiState {
         val accentColorValue: Long
-            get() = if (accentColor == com.masum.cipher.core.data.local.pref.AccentColor.CUSTOM) customAccentColor else accentColor.colorValue
+            get() = if (accentColor == AccentColor.CUSTOM) customAccentColor else accentColor.colorValue
     }
 
     sealed class Effect : UiEffect {

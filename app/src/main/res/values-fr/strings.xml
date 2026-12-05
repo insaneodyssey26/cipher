@@ -862,4 +862,8 @@
     <string name="currency_custom_name_label">Nom affiché (Optionnel)</string>
     <string name="action_got_it">Compris</string>
     <string name="budget_amount_placeholder">ex. 10000</string>
+    <string name="budget_cycle_header">CYCLE BUDGÉTAIRE</string>
+    <string name="budget_cycle_start_title">Jour de début du cycle</string>
+    <string name="budget_cycle_preview">Cycle actuel : %1$s</string>
+    <string name="budget_cycle_preset_1st">1er (Par défaut)</string>
 </resources>
