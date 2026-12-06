@@ -21,6 +21,10 @@ class TransactionRepository @Inject constructor(
         return processIncomingTransactionUseCase(transaction)
     }
 
+    suspend fun restoreTransaction(transaction: TransactionEntity): TransactionEntity? {
+        return processIncomingTransactionUseCase.invokeSilently(transaction)
+    }
+
     suspend fun insertTransferPair(outflow: TransactionEntity, inflow: TransactionEntity) {
         transactionDao.insertTransactions(listOf(outflow, inflow))
         widgetSyncManager.syncWidget()

@@ -213,7 +213,7 @@ class DashboardViewModel @Inject constructor(
         splits: List<com.masum.cipher.core.data.local.entity.TransactionSplitEntity> = emptyList()
     ) {
         viewModelScope.launch {
-            val savedTx = addTransactionUseCase(transaction)
+            val savedTx = addTransactionUseCase.restore(transaction)
             if (savedTx != null && splits.isNotEmpty()) {
                 val entities = splits.map { it.copy(id = 0, transactionId = savedTx.id) }
                 transactionSplitRepository.saveSplits(savedTx.id, entities)

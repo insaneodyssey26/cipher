@@ -212,6 +212,6 @@ class InsightsViewModel @Inject constructor(
     }
 
     private fun restoreTransaction(transaction: TransactionEntity) {
-        viewModelScope.launch { addTransactionUseCase(transaction) }
+        viewModelScope.launch { addTransactionUseCase.restore(transaction) }
     }
 }

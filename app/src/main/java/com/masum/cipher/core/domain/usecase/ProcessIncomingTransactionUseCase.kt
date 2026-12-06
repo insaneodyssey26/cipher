@@ -37,9 +37,12 @@ class ProcessIncomingTransactionUseCase @Inject constructor(
     private val processingLock = Mutex()
 
     suspend operator fun invoke(transaction: TransactionEntity): TransactionEntity? =
-        processingLock.withLock { process(transaction) }
+        processingLock.withLock { process(transaction, notifyUser = true) }
 
-    private suspend fun process(transaction: TransactionEntity): TransactionEntity? {
+    suspend fun invokeSilently(transaction: TransactionEntity): TransactionEntity? =
+        processingLock.withLock { process(transaction, notifyUser = false) }
+
+    private suspend fun process(transaction: TransactionEntity, notifyUser: Boolean): TransactionEntity? {
         if (transaction.rawSms != null) {
             val timeWindow = 60_000L
             val startTime = transaction.timestamp - timeWindow
@@ -147,7 +150,7 @@ class ProcessIncomingTransactionUseCase @Inject constructor(
         val savedTx = newTx.copy(id = insertedId)
 
         onSyncWidget?.invoke() ?: widgetSyncManager?.syncWidget()
-        if (settings?.notifyAllTransactions == true) {
+        if (notifyUser && settings?.notifyAllTransactions == true) {
             onNotifyNewTransaction?.invoke(savedTx) ?: localNotificationManager?.showNewTransactionNotification(savedTx)
         }
         checkBudgetAlert(previousSpent, budgetAccountId)

@@ -29,6 +29,12 @@ class AddTransactionUseCase @Inject constructor(
         triggerBackupIfRequired(userPreferences, autoBackupScheduler)
         return result
     }
+
+    suspend fun restore(transaction: TransactionEntity): TransactionEntity? {
+        val result = repository.restoreTransaction(transaction)
+        triggerBackupIfRequired(userPreferences, autoBackupScheduler)
+        return result
+    }
 }
 
 class DeleteTransactionUseCase @Inject constructor(
