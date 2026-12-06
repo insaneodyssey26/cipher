@@ -64,6 +64,7 @@ import com.masum.cipher.ui.goals.GoalsContract
 import com.masum.cipher.ui.goals.GoalsViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.masum.cipher.R
+import com.masum.cipher.ui.theme.DMSans
 import com.masum.cipher.ui.components.FitText
 import com.masum.cipher.core.data.local.entity.CustomCategoryEntity
 import com.masum.cipher.core.data.local.entity.TransactionEntity
@@ -284,16 +285,6 @@ fun SplitExpensesScreen(
                                 isHapticsEnabled = isHapticsEnabled,
                                 iconOnly = true
                             )
-                            IconButton(onClick = {
-                                view.performVibrate(isHapticsEnabled, isLongPress = false)
-                                showAddSheet = true
-                            }) {
-                                Icon(
-                                    imageVector = LucideIcons.Plus,
-                                    contentDescription = stringResource(R.string.split_hub_add_split),
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
                         }
                         1 -> {
                             IconButton(onClick = {
@@ -416,16 +407,50 @@ fun SplitExpensesScreen(
                                 .padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                text = stringResource(R.string.split_hub_total_lent).uppercase(),
-                                style = androidx.compose.ui.text.TextStyle(
-                                    fontFamily = com.masum.cipher.ui.theme.DMSans,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 10.5.sp,
-                                    letterSpacing = 1.4.sp
-                                ),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.split_hub_total_lent).uppercase(),
+                                    style = androidx.compose.ui.text.TextStyle(
+                                        fontFamily = com.masum.cipher.ui.theme.DMSans,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 10.5.sp,
+                                        letterSpacing = 1.4.sp
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                )
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .border(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), RoundedCornerShape(50))
+                                        .clickable {
+                                            view.performVibrate(isHapticsEnabled, isLongPress = false)
+                                            showAddSheet = true
+                                        }
+                                        .padding(start = 10.dp, end = 12.dp, top = 7.dp, bottom = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = LucideIcons.Plus,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.split_hub_add_split),
+                                        style = androidx.compose.ui.text.TextStyle(
+                                            fontFamily = com.masum.cipher.ui.theme.DMSans,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 12.sp
+                                        ),
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
                             if (loading) {
                                 ShimmerBox(
                                     modifier = Modifier.width(160.dp).height(44.dp),
@@ -592,6 +617,7 @@ fun SplitExpensesScreen(
                 ) { transaction ->
                     val splits = state.splitsByTransactionId[transaction.id] ?: emptyList()
                     SplitTransactionCard(
+                        modifier = Modifier.animateItem(),
                         transaction = transaction,
                         customCategories = state.customCategories,
                         splits = splits,
@@ -678,6 +704,8 @@ fun SplitExpensesScreen(
                 initialParticipants = draftStandaloneSplits,
                 suggestedParticipants = suggestedParticipants,
                 isHapticsEnabled = isHapticsEnabled,
+                accounts = state.accounts,
+                customCategories = state.customCategories,
                 isStandaloneAdd = true,
                 onDismiss = { showAddSheet = false },
                 onDraftStandaloneChange = { name, totalStr, participants ->
@@ -685,14 +713,16 @@ fun SplitExpensesScreen(
                     draftStandaloneTotalStr = totalStr
                     draftStandaloneSplits = participants
                 },
-                onSaveNewSplitExpense = { expenseName, totalAmount, splits ->
+                onSaveNewSplitExpense = { expenseName, totalAmount, splits, category, accountId, note ->
                     view.performVibrate(isHapticsEnabled, isLongPress = true)
                     val newTx = TransactionEntity(
                         merchant = expenseName,
                         amount = totalAmount,
                         currency = state.currencySymbol,
                         timestamp = System.currentTimeMillis(),
-                        category = "OTHERS",
+                        category = category,
+                        accountId = accountId,
+                        note = note,
                         rawSms = null,
                         isIncome = false
                     )
@@ -701,6 +731,9 @@ fun SplitExpensesScreen(
                     draftStandaloneTotalStr = ""
                     draftStandaloneSplits = emptyList()
                     showAddSheet = false
+                },
+                onCreateCustomCategory = { name, icon, colorHex ->
+                    viewModel.handleIntent(DashboardContract.Intent.CreateCustomCategory(name, icon, colorHex))
                 }
             )
         }
@@ -741,6 +774,7 @@ fun SplitExpensesScreen(
 
 @Composable
 private fun SplitTransactionCard(
+    modifier: Modifier = Modifier,
     transaction: TransactionEntity,
     customCategories: List<CustomCategoryEntity> = emptyList(),
     splits: List<TransactionSplitEntity>,
@@ -762,11 +796,10 @@ private fun SplitTransactionCard(
     val otherSplits = splits.filter { !it.isCurrentUser }
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.16f), RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f))
             .clickable(onClick = onEdit)
             .padding(16.dp)
     ) {
@@ -787,7 +820,8 @@ private fun SplitTransactionCard(
                     Box(
                         modifier = Modifier
                             .size(40.dp)
-                            .background(category.color.copy(alpha = 0.12f), RoundedCornerShape(10.dp)),
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(category.color.copy(alpha = 0.12f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -798,17 +832,20 @@ private fun SplitTransactionCard(
                         )
                     }
 
-                    Column(modifier = Modifier.weight(1f, fill = false)) {
+                    Column(
+                        modifier = Modifier.weight(1f, fill = false),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                         Text(
                             text = transaction.merchant,
-                            style = Typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            style = androidx.compose.ui.text.TextStyle(fontFamily = DMSans, fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp),
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = AppFormatters.formatDateTime(transaction.timestamp, locale = locale),
-                            style = Typography.labelSmall,
+                            style = androidx.compose.ui.text.TextStyle(fontFamily = DMSans, fontSize = 12.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -816,11 +853,12 @@ private fun SplitTransactionCard(
 
                 Column(
                     horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                     modifier = Modifier.padding(start = 8.dp)
                 ) {
                     Text(
                         text = if (privacyMode) "•••" else AppFormatters.formatCurrency(transaction.amount, currencySymbol, locale, decimals = 0),
-                        style = Typography.titleMedium.copy(fontFamily = Lato, fontWeight = FontWeight.Bold),
+                        style = androidx.compose.ui.text.TextStyle(fontFamily = DMSans, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, fontFeatureSettings = "tnum"),
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -828,7 +866,7 @@ private fun SplitTransactionCard(
                     )
                     Text(
                         text = "${stringResource(R.string.split_hub_my_share)}: ${if (privacyMode) "•••" else AppFormatters.formatCurrency(myShare, currencySymbol, locale, decimals = 0)}",
-                        style = Typography.labelSmall.copy(fontSize = 10.5.sp),
+                        style = androidx.compose.ui.text.TextStyle(fontFamily = DMSans, fontSize = 11.5.sp, fontFeatureSettings = "tnum"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -841,8 +879,8 @@ private fun SplitTransactionCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(1.dp)
-                        .background(White10)
+                        .height(0.5.dp)
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
                 )
 
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -870,10 +908,10 @@ private fun SplitTransactionCard(
                             )
                             Text(
                                 text = stringResource(R.string.split_badge_summary, otherSplits.size + 1),
-                                style = Typography.labelSmall.copy(
-                                    fontFamily = Lato,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 11.5.sp
+                                style = androidx.compose.ui.text.TextStyle(
+                                    fontFamily = DMSans,
+                                    fontWeight = FontWeight.Medium,
+                                    fontSize = 12.sp
                                 ),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -902,37 +940,34 @@ private fun SplitTransactionCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             otherSplits.forEach { participant ->
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.45f))
-                                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f))
+                                        .padding(horizontal = 12.dp, vertical = 8.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        modifier = Modifier.weight(1f)
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(1.dp)
                                     ) {
-                                        Column(modifier = Modifier.weight(1f, fill = false)) {
-                                            Text(
-                                                text = participant.name,
-                                                style = Typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                            Text(
-                                                text = if (participant.isPaid) stringResource(R.string.split_settled) else stringResource(R.string.split_pending),
-                                                style = Typography.labelSmall.copy(fontSize = 10.5.sp),
-                                                color = if (participant.isPaid) EmeraldIncome else RoseExpense
-                                            )
-                                        }
+                                        Text(
+                                            text = participant.name,
+                                            style = androidx.compose.ui.text.TextStyle(fontFamily = DMSans, fontWeight = FontWeight.Medium, fontSize = 14.sp),
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = if (participant.isPaid) stringResource(R.string.split_settled) else stringResource(R.string.split_pending),
+                                            style = androidx.compose.ui.text.TextStyle(fontFamily = DMSans, fontSize = 11.sp, fontWeight = FontWeight.Medium),
+                                            color = if (participant.isPaid) EmeraldIncome else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     }
 
                                     Row(
@@ -942,7 +977,7 @@ private fun SplitTransactionCard(
                                     ) {
                                         Text(
                                             text = if (privacyMode) "•••" else AppFormatters.formatCurrency(participant.amount, currencySymbol, locale, decimals = 2),
-                                            style = Typography.bodyMedium.copy(fontFamily = Lato, fontWeight = FontWeight.Bold),
+                                            style = androidx.compose.ui.text.TextStyle(fontFamily = DMSans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, fontFeatureSettings = "tnum"),
                                             color = MaterialTheme.colorScheme.onSurface,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
@@ -954,12 +989,8 @@ private fun SplitTransactionCard(
                                                 .size(20.dp)
                                                 .clip(CircleShape)
                                                 .background(
-                                                    if (participant.isPaid) EmeraldIncome else Color.Transparent
-                                                )
-                                                .border(
-                                                    width = if (participant.isPaid) 0.dp else 1.5.dp,
-                                                    color = if (participant.isPaid) Color.Transparent else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                                                    shape = CircleShape
+                                                    if (participant.isPaid) EmeraldIncome
+                                                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
                                                 )
                                                 .clickable {
                                                     onTogglePaid(participant.id, !participant.isPaid)
@@ -986,8 +1017,8 @@ private fun SplitTransactionCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(1.dp)
-                    .background(White10)
+                    .height(0.5.dp)
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
             )
 
             val pendingCount = otherSplits.count { !it.isPaid }
@@ -996,15 +1027,25 @@ private fun SplitTransactionCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = if (pendingCount == 0) stringResource(R.string.split_settled) else "$pendingCount ${stringResource(R.string.split_pending)}",
-                    style = Typography.labelSmall.copy(
-                        fontFamily = Lato,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 11.5.sp
-                    ),
-                    color = if (pendingCount == 0) EmeraldIncome else MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(
+                            if (pendingCount == 0) EmeraldIncome.copy(alpha = 0.12f)
+                            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
+                        )
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = if (pendingCount == 0) stringResource(R.string.split_settled) else "$pendingCount ${stringResource(R.string.split_pending)}",
+                        style = androidx.compose.ui.text.TextStyle(
+                            fontFamily = DMSans,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 11.5.sp
+                        ),
+                        color = if (pendingCount == 0) EmeraldIncome else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -1013,9 +1054,9 @@ private fun SplitTransactionCard(
                     Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
-                            .border(0.5.dp, RoseExpense.copy(alpha = 0.45f), RoundedCornerShape(50))
+                            .background(RoseExpense.copy(alpha = 0.10f))
                             .clickable { onDelete() }
-                            .padding(horizontal = 9.dp, vertical = 6.dp),
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
@@ -1027,10 +1068,10 @@ private fun SplitTransactionCard(
                         )
                         Text(
                             text = stringResource(R.string.action_delete),
-                            style = Typography.labelSmall.copy(
-                                fontFamily = Lato,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp
+                            style = androidx.compose.ui.text.TextStyle(
+                                fontFamily = DMSans,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 11.5.sp
                             ),
                             color = RoseExpense
                         )
@@ -1039,7 +1080,7 @@ private fun SplitTransactionCard(
                     Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
-                            .border(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), RoundedCornerShape(50))
+                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
                             .clickable { onShare() }
                             .padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -1053,10 +1094,10 @@ private fun SplitTransactionCard(
                         )
                         Text(
                             text = "Share",
-                            style = Typography.labelSmall.copy(
-                                fontFamily = Lato,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp
+                            style = androidx.compose.ui.text.TextStyle(
+                                fontFamily = DMSans,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 11.5.sp
                             ),
                             color = MaterialTheme.colorScheme.onSurface
                         )
