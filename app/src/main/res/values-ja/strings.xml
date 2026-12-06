@@ -718,6 +718,10 @@
     <string name="notify_update_available_title">新しいアップデートがあります</string>
     <string name="show_backup_password_prompt">保存されているバックアップのパスワードを表示するには、本人確認を行ってください</string>
     <string name="show_backup_password_title">バックアップのパスワードを表示</string>
+    <string name="whats_new_v670_splits_title">割り勘の刷新</string>
+    <string name="whats_new_v670_splits_desc">カードとシートがすっきりし、カテゴリ・口座の選択やメモの追加ができるようになりました。</string>
+    <string name="whats_new_v670_fixes_title">改善と修正</string>
+    <string name="whats_new_v670_fixes_desc">フィルターのカテゴリがコンパクトになり、削除を取り消した際に重複通知が出なくなりました。</string>
     <string name="whats_new_v661_backup_title">自動バックアップのリマインダー</string>
     <string name="whats_new_v661_backup_desc">バックアップを復元した後、自動バックアップを再度有効にするかどうかを確認するようになりました。</string>
     <string name="whats_new_v661_fixes_title">修正</string>

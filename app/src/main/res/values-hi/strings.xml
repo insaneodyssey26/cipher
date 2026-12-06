@@ -727,6 +727,10 @@
     <string name="notify_update_available_title">नया अपडेट उपलब्ध है</string>
     <string name="show_backup_password_prompt">सहेजा गया बैकअप पासवर्ड देखने के लिए अपनी पहचान की पुष्टि करें</string>
     <string name="show_backup_password_title">बैकअप पासवर्ड दिखाएँ</string>
+    <string name="whats_new_v670_splits_title">स्प्लिट खर्च नया डिज़ाइन</string>
+    <string name="whats_new_v670_splits_desc">साफ़-सुथरे स्प्लिट कार्ड और शीट, साथ ही अब कैटेगरी, अकाउंट और नोट जोड़ने की सुविधा।</string>
+    <string name="whats_new_v670_fixes_title">पॉलिश और सुधार</string>
+    <string name="whats_new_v670_fixes_desc">फ़िल्टर कैटेगरी अब ज़्यादा कॉम्पैक्ट हैं और डिलीट को अनडू करने पर दोबारा नोटिफ़िकेशन नहीं आता।</string>
     <string name="whats_new_v661_backup_title">ऑटो-बैकअप रिमाइंडर</string>
     <string name="whats_new_v661_backup_desc">बैकअप पुनर्स्थापित करने के बाद, Cipher अब पूछता है कि क्या आप ऑटो-बैकअप फिर से चालू करना चाहते हैं।</string>
     <string name="whats_new_v661_fixes_title">सुधार</string>

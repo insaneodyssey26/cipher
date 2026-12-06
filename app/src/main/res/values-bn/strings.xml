@@ -728,6 +728,10 @@
     <string name="notify_update_available_title">নতুন আপডেট উপলব্ধ</string>
     <string name="show_backup_password_prompt">সংরক্ষিত ব্যাকআপ পাসওয়ার্ড দেখতে আপনার পরিচয় নিশ্চিত করুন</string>
     <string name="show_backup_password_title">ব্যাকআপ পাসওয়ার্ড দেখুন</string>
+    <string name="whats_new_v670_splits_title">স্প্লিট এক্সপেন্স রিফ্রেশ</string>
+    <string name="whats_new_v670_splits_desc">আরও পরিষ্কার স্প্লিট কার্ড ও শিট, এবং এখন ক্যাটাগরি, অ্যাকাউন্ট ও নোট যোগ করা যাবে।</string>
+    <string name="whats_new_v670_fixes_title">পলিশ ও ফিক্স</string>
+    <string name="whats_new_v670_fixes_desc">ফিল্টার ক্যাটাগরি আরও কমপ্যাক্ট করা হয়েছে এবং মুছে ফেলা লেনদেন আনডু করলে আর ডুপ্লিকেট নোটিফিকেশন যাবে না।</string>
     <string name="whats_new_v661_backup_title">স্বয়ংক্রিয় ব্যাকআপ রিমাইন্ডার</string>
     <string name="whats_new_v661_backup_desc">ব্যাকআপ পুনরুদ্ধারের পর Cipher এখন জিজ্ঞাসা করে আপনি স্বয়ংক্রিয় ব্যাকআপ আবার চালু করতে চান কিনা।</string>
     <string name="whats_new_v661_fixes_title">সমাধান</string>

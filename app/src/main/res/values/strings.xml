@@ -407,6 +407,10 @@
     <string name="whats_new_header_title">Cipher Updates</string>
     <string name="whats_new_header_desc">Here is what changed across recent updates</string>
     <string name="whats_new_badge_latest">Latest</string>
+    <string name="whats_new_v670_splits_title">Split Expenses Refresh</string>
+    <string name="whats_new_v670_splits_desc">Cleaner split cards and sheet, plus you can now pick a category, choose an account, and add a quick note.</string>
+    <string name="whats_new_v670_fixes_title">Polish &amp; Fixes</string>
+    <string name="whats_new_v670_fixes_desc">Filter categories are way more compact, and undoing a deleted transaction won\'t fire a duplicate notification.</string>
     <string name="whats_new_v661_backup_title">Auto-Backup Reminder</string>
     <string name="whats_new_v661_backup_desc">After restoring a backup, Cipher now asks if you want to turn auto-backup back on.</string>
     <string name="whats_new_v661_fixes_title">Fixes</string>

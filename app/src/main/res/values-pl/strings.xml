@@ -723,6 +723,10 @@
     <string name="notify_update_available_title">Dostępna nowa aktualizacja</string>
     <string name="show_backup_password_prompt">Potwierdź swoją tożsamość, aby wyświetlić zapisane hasło kopii zapasowej</string>
     <string name="show_backup_password_title">Pokaż hasło kopii zapasowej</string>
+    <string name="whats_new_v670_splits_title">Odświeżone podziały</string>
+    <string name="whats_new_v670_splits_desc">Czytelniejsze karty i arkusz podziału oraz możliwość wyboru kategorii, konta i dodania notatki.</string>
+    <string name="whats_new_v670_fixes_title">Poprawki i szlify</string>
+    <string name="whats_new_v670_fixes_desc">Kategorie w filtrze są bardziej kompaktowe, a cofnięcie usunięcia nie wysyła ponownie powiadomienia.</string>
     <string name="whats_new_v661_backup_title">Przypomnienie o kopii automatycznej</string>
     <string name="whats_new_v661_backup_desc">Po przywróceniu kopii zapasowej Cipher pyta teraz, czy chcesz ponownie włączyć automatyczną kopię.</string>
     <string name="whats_new_v661_fixes_title">Poprawki</string>

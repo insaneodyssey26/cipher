@@ -721,6 +721,10 @@
     <string name="notify_update_available_title">Nueva actualización disponible</string>
     <string name="show_backup_password_prompt">Confirma que eres tú para ver la contraseña de copia guardada</string>
     <string name="show_backup_password_title">Mostrar contraseña de copia</string>
+    <string name="whats_new_v670_splits_title">Gastos compartidos renovados</string>
+    <string name="whats_new_v670_splits_desc">Tarjetas y hoja más limpias, además de poder elegir categoría, cuenta y añadir una nota.</string>
+    <string name="whats_new_v670_fixes_title">Mejoras y correcciones</string>
+    <string name="whats_new_v670_fixes_desc">Las categorías del filtro son más compactas y deshacer una eliminación ya no envía una notificación duplicada.</string>
     <string name="whats_new_v661_backup_title">Recordatorio de copia automática</string>
     <string name="whats_new_v661_backup_desc">Después de restaurar una copia, Cipher ahora te pregunta si quieres volver a activar la copia automática.</string>
     <string name="whats_new_v661_fixes_title">Correcciones</string>

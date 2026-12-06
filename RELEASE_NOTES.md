@@ -1,5 +1,18 @@
 # Release Notes
 
+## [6.7.0]
+
+### New & Improved
+- **Split Expenses Redesign**: Cleaned up the split expense sheet and split cards so everything is easier to read and edit.
+- **Categories, Accounts & Notes in Splits**: When adding a split expense, you can now pick a category, choose which account it's on, and add a quick note.
+- **Better Category & Filter Pickers**: Replaced the bulky category grid in transaction filters with compact pills, and cleaned up the category picker sheet.
+
+### Fixed
+- **Silent Undo**: Undoing a deleted transaction no longer sends the "transaction captured" notification again.
+- **Safer Split Saving**: Adding a split expense now asks for at least one other person so you don't accidentally save a regular transaction.
+
+---
+
 ## [6.6.1]
 
 ### Fixed

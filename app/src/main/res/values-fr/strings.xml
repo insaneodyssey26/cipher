@@ -718,6 +718,10 @@
     <string name="notify_update_available_title">Nouvelle mise à jour disponible</string>
     <string name="show_backup_password_prompt">Confirmez votre identité pour afficher le mot de passe de sauvegarde enregistré</string>
     <string name="show_backup_password_title">Afficher le mot de passe de sauvegarde</string>
+    <string name="whats_new_v670_splits_title">Dépenses partagées améliorées</string>
+    <string name="whats_new_v670_splits_desc">Cartes et feuille plus épurées, avec choix de catégorie, de compte et ajout de note.</string>
+    <string name="whats_new_v670_fixes_title">Finitions et correctifs</string>
+    <string name="whats_new_v670_fixes_desc">Les catégories du filtre sont plus compactes et l\'annulation d\'une suppression n\'envoie plus de notification en double.</string>
     <string name="whats_new_v661_backup_title">Rappel de sauvegarde automatique</string>
     <string name="whats_new_v661_backup_desc">Après avoir restauré une sauvegarde, Cipher vous demande maintenant si vous souhaitez réactiver la sauvegarde automatique.</string>
     <string name="whats_new_v661_fixes_title">Corrections</string>

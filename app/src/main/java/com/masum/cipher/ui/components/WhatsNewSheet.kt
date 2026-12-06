@@ -127,8 +127,21 @@ fun WhatsNewSheet(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 WhatsNewVersionSection(
-                    versionTitle = "v6.6.1",
+                    versionTitle = "v6.7.0",
                     isLatest = true
+                ) {
+                    WhatsNewFeatureEntry(
+                        title = stringResource(R.string.whats_new_v670_splits_title),
+                        description = stringResource(R.string.whats_new_v670_splits_desc)
+                    )
+                    WhatsNewFeatureEntry(
+                        title = stringResource(R.string.whats_new_v670_fixes_title),
+                        description = stringResource(R.string.whats_new_v670_fixes_desc)
+                    )
+                }
+
+                WhatsNewVersionSection(
+                    versionTitle = "v6.6.1"
                 ) {
                     WhatsNewFeatureEntry(
                         title = stringResource(R.string.whats_new_v661_fixes_title),

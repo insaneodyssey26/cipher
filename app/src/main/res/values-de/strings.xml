@@ -720,6 +720,10 @@
     <string name="notify_update_available_title">Neues Update verfügbar</string>
     <string name="show_backup_password_prompt">Bestätige deine Identität, um das gespeicherte Backup-Passwort anzuzeigen</string>
     <string name="show_backup_password_title">Backup-Passwort anzeigen</string>
+    <string name="whats_new_v670_splits_title">Geteilte Ausgaben neu</string>
+    <string name="whats_new_v670_splits_desc">Übersichtlichere Karten und Eingabe, plus Kategorie, Konto und Notiz für geteilte Ausgaben.</string>
+    <string name="whats_new_v670_fixes_title">Feinschliff &amp; Fixes</string>
+    <string name="whats_new_v670_fixes_desc">Filter-Kategorien sind kompakter und das Rückgängigmachen einer Löschung sendet keine doppelte Benachrichtigung mehr.</string>
     <string name="whats_new_v661_backup_title">Auto-Backup-Erinnerung</string>
     <string name="whats_new_v661_backup_desc">Nach dem Wiederherstellen eines Backups fragt Cipher jetzt, ob Sie das automatische Backup wieder einschalten möchten.</string>
     <string name="whats_new_v661_fixes_title">Fehlerbehebungen</string>
