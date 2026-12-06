@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import com.masum.cipher.ui.components.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -32,7 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import com.masum.cipher.ui.components.CipherSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -97,9 +98,7 @@ fun DashboardFilterSheet(
     val view = LocalView.current
     val focusManager = LocalFocusManager.current
     val coroutineScope = rememberCoroutineScope()
-    val sheetState = rememberBottomSheetState(
-        initialValue = SheetValue.Hidden
-    )
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val closeWithAnimation: () -> Unit = {
         coroutineScope.launch {
@@ -283,49 +282,42 @@ fun DashboardFilterSheet(
                             )
                         }
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        allCategories.chunked(4).forEach { rowCats ->
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        allCategories.forEach { cat ->
+                            val isSelected = draftCategories.contains(cat.name) || draftCategories.contains(cat.displayName)
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                rowCats.forEach { cat ->
-                                    val isSelected = draftCategories.contains(cat.name) || draftCategories.contains(cat.displayName)
-                                    Column(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(RoundedCornerShape(18.dp))
-                                            .background(if (isSelected) cat.color.copy(alpha = 0.18f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
-                                            .then(if (isSelected) Modifier.border(1.5.dp, cat.color.copy(alpha = 0.85f), RoundedCornerShape(18.dp)) else Modifier)
-                                            .clickable {
-                                                view.performVibrate(isHapticsEnabled, isLongPress = false)
-                                                draftCategories = if (isSelected) draftCategories - cat.name - cat.displayName else draftCategories + cat.name
-                                            }
-                                            .padding(horizontal = 4.dp, vertical = 12.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = cat.icon,
-                                            contentDescription = null,
-                                            tint = if (isSelected) cat.color else MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                        Text(
-                                            text = if (cat.titleRes != null) stringResource(cat.titleRes) else cat.displayName,
-                                            style = androidx.compose.ui.text.TextStyle(
-                                                fontFamily = dm,
-                                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                                                fontSize = 10.5.sp,
-                                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                            ),
-                                            color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                        )
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (isSelected) cat.color.copy(alpha = 0.16f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                                    .then(if (isSelected) Modifier.border(1.dp, cat.color.copy(alpha = 0.6f), RoundedCornerShape(50)) else Modifier)
+                                    .clickable {
+                                        view.performVibrate(isHapticsEnabled, isLongPress = false)
+                                        draftCategories = if (isSelected) draftCategories - cat.name - cat.displayName else draftCategories + cat.name
                                     }
-                                }
-                                repeat(4 - rowCats.size) { Spacer(Modifier.weight(1f)) }
+                                    .padding(horizontal = 11.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = cat.icon,
+                                    contentDescription = null,
+                                    tint = if (isSelected) cat.color else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = if (cat.titleRes != null) stringResource(cat.titleRes) else cat.displayName,
+                                    style = androidx.compose.ui.text.TextStyle(
+                                        fontFamily = dm,
+                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                        fontSize = 12.sp
+                                    ),
+                                    color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1
+                                )
                             }
                         }
                     }

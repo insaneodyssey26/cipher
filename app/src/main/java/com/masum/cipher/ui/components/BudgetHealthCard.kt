@@ -31,7 +31,7 @@ import com.masum.cipher.ui.components.CipherSheet
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -279,7 +279,7 @@ fun EditBudgetDialog(
     onConfirm: (Double, Boolean, Long?, Int) -> Unit,
     isHapticsEnabled: Boolean = true
 ) {
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
     var budgetInput by remember {
         mutableStateOf(if (currentBudget > 0) currentBudget.toInt().toString() else "")
@@ -638,7 +638,7 @@ fun BudgetCycleSheet(
     onDismiss: () -> Unit,
     onConfirm: (Int) -> Unit
 ) {
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
     val view = LocalView.current
     val locale = LocalLocale.current.platformLocale
