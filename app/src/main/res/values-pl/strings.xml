@@ -55,7 +55,6 @@
     <string name="period_custom">Niestandardowy</string>
 
     <string name="overview">Przegląd</string>
-    <string name="no_spending_recorded">Brak zarejestrowanych wydatków</string>
     <string name="no_spending_desc">Transakcje z tego okresu pojawią się tutaj.</string>
     <string name="no_spend_streak">Seria bez wydatków</string>
     <string name="daily_average">Średnia dzienna</string>
@@ -64,11 +63,6 @@
     <string name="on_track">Zgodnie z planem</string>
     <string name="over_budget">Przekroczono budżet</string>
     <string name="used">Wykorzystano</string>
-    <string name="fixed">Stały</string>
-    <string name="dynamic">Dynamiczny</string>
-    <string name="remaining">pozostało</string>
-    <string name="exceeded">przekroczono</string>
-    <string name="spent_of">Wydano %1$s z %2$s</string>
     <string name="safe_daily_spend">Bezpieczny dzienny wydatek</string>
     <string name="cash_flow_trend">Trend przepływów</string>
     <string name="not_enough_data_trend">Za mało danych do wyznaczenia trendu.\nRejestruj transakcje regularnie!</string>
@@ -94,7 +88,6 @@
     <string name="cat_general">Ogólne</string>
 
     <string name="filter_title">Filtruj transakcje</string>
-    <string name="filter_subtitle">Zawęź według typu, kategorii i kwoty</string>
     <string name="tx_type">Typ transakcji</string>
     <string name="categories_header">Kategorie</string>
     <string name="amount_range">Zakres kwot</string>
@@ -154,14 +147,7 @@
     <string name="net_surplus">Nadwyżka netto</string>
     <string name="net_deficit">Deficyt netto</string>
     <string name="active_suffix">Aktywny</string>
-    <string name="set_category_budget">Ustaw budżet kategorii</string>
     <string name="set_spending_limit_for">Ustaw limit wydatków dla %1$s</string>
-    <string name="percent_of_expenses">%1$s%% łącznych wydatków</string>
-    <string name="avg_spend_header">ŚR. WYDATEK</string>
-    <string name="count_header">LICZBA</string>
-    <string name="largest_header">NAJWIĘKSZY</string>
-    <string name="top_merchants">GŁÓWNI SPRZEDAWCY</string>
-    <string name="transactions_header">TRANSAKCJE</string>
     <string name="limit_suffix">Limit</string>
     <string name="monthly_limit_label">Limit miesięczny (%1$s)</string>
     <string name="action_remove_limit">Usuń limit</string>
@@ -195,8 +181,6 @@
     <string name="notify_budget_desc" formatted="false">Ostrzeżenia po osiągnięciu 50%, 90% lub 100% budżetu</string>
     <string name="notify_daily_title">Dzienne podsumowanie wydatków</string>
     <string name="notify_daily_desc">Wieczorne podsumowanie dzisiejszych wydatków</string>
-    <string name="notify_monthly_title">Miesięczne podsumowanie</string>
-    <string name="notify_monthly_desc">Miesięczne zestawienie wydatków i wnioski 1. dnia każdego miesiąca</string>
     <string name="notify_subs_title">Przypomnienia o subskrypcjach</string>
     <string name="notify_subs_desc">Zbliżające się odnowienia i alerty automatycznego zapisu</string>
     <string name="notify_uncategorized_title">Przypomnienia o nieskategoryzowanych</string>
@@ -330,7 +314,6 @@
     <string name="onboarding_perm_notif_desc">Wyodrębnia transakcje z portfeli cyfrowych i aplikacji płatniczych.</string>
     <string name="onboarding_perm_alerts_title">Alerty wydatków i budżetu</string>
     <string name="onboarding_perm_alerts_desc">Wysyła codzienne podsumowania wydatków i ostrzeżenia o limitach budżetowych.</string>
-    <string name="onboarding_status_active">AKTYWNE</string>
     <string name="onboarding_take_tour">Krótki przewodnik</string>
     <string name="onboarding_theme_mode_system">Systemowy</string>
     <string name="onboarding_theme_mode_light">Jasny</string>
@@ -400,30 +383,18 @@
     <string name="action_undo">COFNIJ</string>
 
     <string name="monthly_spending_target">Miesięczny cel wydatków</string>
-    <string name="budget_empty_desc">Ustaw limit budżetu, aby śledzić tempo bezpiecznych dziennych wydatków i osiągać miesięczne cele.</string>
-    <string name="set_budget_target">Ustaw cel budżetu</string>
     <string name="set_baseline_budget_subtitle">Ustaw budżet bazowy i reguły dostosowywania</string>
-    <string name="monthly_base_limit_label">Miesięczny limit bazowy (%1$s)</string>
-    <string name="monthly_base_limit_placeholder">np. 4 000</string>
     <string name="budget_behavior_header">ZACHOWANIE BUDŻETU</string>
     <string name="fixed_limit_title">Stały limit</string>
     <string name="fixed_limit_desc">Sztywny miesięczny limit. Dochód nie jest doliczany.</string>
     <string name="dynamic_budget_title">Dynamiczny budżet</string>
     <string name="dynamic_budget_desc">Otrzymany dochód powiększa Twój miesięczny limit.</string>
-    <string name="total_monthly_budget">Łączny budżet miesięczny</string>
-    <string name="fixed_monthly_limit">Stały limit miesięczny</string>
-    <string name="dynamic_budget_income_desc">Baza: %1$s + %2$s otrzymane w tym miesiącu.</string>
-    <string name="dynamic_budget_no_income_desc">Baza: %1$s. Każdy otrzymany dochód automatycznie zwiększy Twój limit wydatków.</string>
-    <string name="fixed_budget_limit_desc">Sztywny limit w wysokości %1$s. Otrzymane pieniądze nie zwiększają tego limitu.</string>
     <string name="save_target">Zapisz cel</string>
     <string name="action_clear_input">Wyczyść</string>
     <string name="action_remove_budget">Usuń budżet</string>
-    <string name="dynamic_budget_badge_desc">Baza %1$s + %2$s z dochodu</string>
-    <string name="custom_date_title">Niestandardowa data</string>
     <string name="adjust_balance_title">Dostosuj saldo</string>
     <string name="adjust_balance_subtitle">Zaktualizuj saldo, aby zgadzało się z rzeczywistym stanem konta lub gotówki. Cipher utworzy przejrzysty wpis korygujący.</string>
     <string name="adjust_balance_current">Bieżące saldo</string>
-    <string name="adjust_balance_new_label">Nowe rzeczywiste saldo</string>
     <string name="adjust_balance_income_added">+%1$s (zostanie zapisany dochód)</string>
     <string name="adjust_balance_expense_logged">-%1$s (zostanie zapisany wydatek)</string>
     <string name="adjust_balance_no_change">Salda są zgodne (korekta nie jest potrzebna)</string>
@@ -448,9 +419,7 @@
     <string name="custom_category_new">+ Nowa kategoria</string>
     <string name="custom_category_badge">Własna</string>
 
-    <string name="pro_title">Cipher Pro</string>
     <string name="pro_subtitle">Odblokuj najwyższy poziom prywatnego sejfu finansowego</string>
-    <string name="pro_badge_lifetime">DOŻYWOTNI DOSTĘP</string>
     <string name="pro_btn_upgrade">Przejdź na Pro</string>
     <string name="pro_perk_unlimited_accounts_title">Nielimitowane konta i karty</string>
     <string name="pro_perk_unlimited_accounts_desc">Śledź nieograniczoną liczbę kont bankowych, kart kredytowych i portfeli cyfrowych.</string>
@@ -518,7 +487,6 @@
 
     <string name="account_create_title">Utwórz konto</string>
     <string name="account_edit_title">Edytuj konto</string>
-    <string name="account_form_subtitle">Dostosuj motyw karty, saldo i szczegóły</string>
     <string name="account_starting_balance_label">SALDO POCZĄTKOWE</string>
     <string name="account_outstanding_balance_label">ZADŁUŻENIE / SALDO POCZĄTKOWE</string>
     <string name="account_starting_balance_desc">Początkowe saldo przed zarejestrowanymi transakcjami</string>
@@ -602,7 +570,6 @@
     <string name="transfer_subtitle">Przesyłaj pieniądze między swoimi kontami bez problemu</string>
     <string name="transfer_from">Z KONTA</string>
     <string name="transfer_to">NA KONTO</string>
-    <string name="transfer_amount_label">KWOTA PRZELEWU</string>
     <string name="transfer_action_btn">Potwierdź przelew</string>
     <string name="transfer_note_label">NOTATKA / OPIS PRZELEWU (OPCJONALNIE)</string>
     <string name="transfer_note_placeholder">np. Spłata karty kredytowej, Oszczędności</string>
@@ -626,7 +593,6 @@
     <string name="notify_action_switch_account">Przełącz konto</string>
     <string name="notify_action_discard">Odrzuć</string>
     <string name="notify_action_keep">Zachowaj</string>
-    <string name="notify_action_save_anyway">Zapisz mimo to</string>
     <string name="notify_title_review_transaction">Przejrzyj transakcję</string>
     <string name="notify_title_duplicate_transaction">Pominięto zduplikowaną transakcję</string>
     <string name="notify_desc_duplicate_transaction">%1$s w %2$s pasuje do niedawnej transakcji.</string>
@@ -693,12 +659,6 @@
         <item quantity="many">%d dni</item>
         <item quantity="other">%d dnia</item>
     </plurals>
-    <plurals name="days_left">
-        <item quantity="one">Pozostał %1$d dzień</item>
-        <item quantity="few">Pozostały %1$d dni</item>
-        <item quantity="many">Pozostało %1$d dni</item>
-        <item quantity="other">Pozostało %1$d dnia</item>
-    </plurals>
     <string name="onboarding_returning_title">Masz już Cipher?</string>
     <string name="onboarding_restore_backup_short">Przywróć kopię</string>
     <string name="backup_password_dialog_title">Twoje hasło kopii zapasowej</string>
@@ -727,8 +687,6 @@
     <string name="whats_new_v670_splits_desc">Czytelniejsze karty i arkusz podziału oraz możliwość wyboru kategorii, konta i dodania notatki.</string>
     <string name="whats_new_v670_fixes_title">Poprawki i szlify</string>
     <string name="whats_new_v670_fixes_desc">Kategorie w filtrze są bardziej kompaktowe, a cofnięcie usunięcia nie wysyła ponownie powiadomienia.</string>
-    <string name="whats_new_v661_backup_title">Przypomnienie o kopii automatycznej</string>
-    <string name="whats_new_v661_backup_desc">Po przywróceniu kopii zapasowej Cipher pyta teraz, czy chcesz ponownie włączyć automatyczną kopię.</string>
     <string name="whats_new_v661_fixes_title">Poprawki</string>
     <string name="whats_new_v661_fixes_desc">Pulpit automatycznie przełącza się teraz na nowy miesiąc po jego zmianie.</string>
     <string name="whats_new_v661_polish_title">Język i wydajność</string>

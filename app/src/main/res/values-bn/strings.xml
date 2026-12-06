@@ -55,7 +55,6 @@
     <string name="period_custom">কাস্টম</string>
 
     <string name="overview">ওভারভিউ</string>
-    <string name="no_spending_recorded">কোন খরচ রেকর্ড করা হয়নি</string>
     <string name="no_spending_desc">এই সময়ের লেনদেন এখানে প্রদর্শিত হবে।</string>
     <string name="no_spend_streak">নো-স্পেন্ড স্ট্রিক</string>
     <string name="daily_average">দৈনিক গড়</string>
@@ -64,11 +63,6 @@
     <string name="on_track">অন ট্র্যাক</string>
     <string name="over_budget">বাজেট অতিরিক্ত</string>
     <string name="used">ব্যবহৃত</string>
-    <string name="fixed">নির্দিষ্ট</string>
-    <string name="dynamic">গতিশীল</string>
-    <string name="remaining">অবশিষ্ট</string>
-    <string name="exceeded">অতিরিক্ত</string>
-    <string name="spent_of">%2$s এর মধ্যে %1$s খরচ</string>
     <string name="safe_daily_spend">নিরাপদ দৈনিক খরচ</string>
     <string name="cash_flow_trend">ক্যাশ ফ্লো ট্রেন্ড</string>
     <string name="not_enough_data_trend">ট্রেন্ড দেখানোর মতো পর্যাপ্ত ডেটা নেই।\nলেনদেন যোগ করতে থাকুন!</string>
@@ -94,7 +88,6 @@
     <string name="cat_general">সাধারণ</string>
 
     <string name="filter_title">লেনদেন ফিল্টার করুন</string>
-    <string name="filter_subtitle">লেনদেনের ধরন, বিভাগ ও পরিমাণ অনুযায়ী খুঁজুন</string>
     <string name="tx_type">লেনদেনের ধরন</string>
     <string name="categories_header">বিভাগসমূহ</string>
     <string name="amount_range">পরিমাণ সীমা</string>
@@ -154,14 +147,7 @@
     <string name="net_surplus">নীট উদ্বৃত্ত</string>
     <string name="net_deficit">নীট ঘাটতি</string>
     <string name="active_suffix">সক্রিয়</string>
-    <string name="set_category_budget">ক্যাটাগরি বাজেট নির্ধারণ</string>
     <string name="set_spending_limit_for">%1$s এর জন্য খরচের সীমা নির্ধারণ করুন</string>
-    <string name="percent_of_expenses">মোট ব্যয়ের %1$s%%</string>
-    <string name="avg_spend_header">গড় ব্যয়</string>
-    <string name="count_header">সংখ্যা</string>
-    <string name="largest_header">সর্বোচ্চ</string>
-    <string name="top_merchants">শীর্ষ ব্যবসায়ী</string>
-    <string name="transactions_header">লেনদেন</string>
     <string name="limit_suffix">সীমা</string>
     <string name="monthly_limit_label">মাসিক সীমা (%1$s)</string>
     <string name="action_remove_limit">সীমা সরান</string>
@@ -195,8 +181,6 @@
     <string name="notify_budget_desc" formatted="false">বাজেটের ৫০%, ৯০%, বা ১০০% এ পৌঁছানোর সতর্কতা</string>
     <string name="notify_daily_title">দৈনিক ব্যয়ের সারাংশ</string>
     <string name="notify_daily_desc">আজকের মোট খরচের সন্ধ্যার সারাংশ</string>
-    <string name="notify_monthly_title">মাসিক বিশ্লেষণ</string>
-    <string name="notify_monthly_desc">প্রতি মাসের ১ তারিখে খরচের সারাংশ ও অন্তর্দৃষ্টি</string>
     <string name="notify_subs_title">সাবস্ক্রিপশন অনুস্মারক</string>
     <string name="notify_subs_desc">আসন্ন পুনর্নবীকরণ ও অটো-লগ সতর্কতা</string>
     <string name="notify_uncategorized_title">অশ্রেণীবদ্ধ অনুস্মারক</string>
@@ -330,7 +314,6 @@
     <string name="onboarding_perm_notif_desc">ডিজিটাল ওয়ালেট ও পেমেন্ট অ্যাপ থেকে লেনদেনের তথ্য সংগ্রহ করে।</string>
     <string name="onboarding_perm_alerts_title">খরচ ও বাজেট সতর্কতা</string>
     <string name="onboarding_perm_alerts_desc">দৈনিক খরচের সারাংশ এবং বাজেট সীমার সতর্কবার্তা পাঠায়।</string>
-    <string name="onboarding_status_active">সক্রিয়</string>
     <string name="onboarding_take_tour">একটি দ্রুত সফর দেখুন</string>
     <string name="onboarding_theme_mode_system">সিস্টেম</string>
     <string name="onboarding_theme_mode_light">লাইট</string>
@@ -400,29 +383,18 @@
     <string name="action_undo">পূর্বাবস্থায় ফেরান</string>
 
     <string name="monthly_spending_target">মাসিক ব্যয়ের লক্ষ্য</string>
-    <string name="budget_empty_desc">দৈনিক নিরাপদ ব্যয়ের গতি ট্র্যাক করতে এবং মাসিক লক্ষ্যের আগে থাকতে একটি বাজেট সীমা নির্ধারণ করুন।</string>
-    <string name="set_budget_target">বাজেট লক্ষ্য নির্ধারণ করুন</string>
     <string name="set_baseline_budget_subtitle">আপনার মূল বাজেট এবং সমন্বয় নিয়ম সেট করুন</string>
-    <string name="monthly_base_limit_label">মাসিক মূল সীমা (%1$s)</string>
-    <string name="monthly_base_limit_placeholder">যেমন ৪০,০০০</string>
     <string name="budget_behavior_header">বাজেট আচরণ</string>
     <string name="fixed_limit_title">স্থির সীমা</string>
     <string name="fixed_limit_desc">কঠোর মাসিক সর্বোচ্চ সীমা। আয় যোগ করা হয় না।</string>
     <string name="dynamic_budget_title">ডায়নামিক বাজেট</string>
     <string name="dynamic_budget_desc">প্রাপ্ত আয় আপনার মাসিক সীমা বাড়িয়ে দেয়।</string>
-    <string name="total_monthly_budget">মোট মাসিক বাজেট</string>
-    <string name="fixed_monthly_limit">স্থির মাসিক সীমা</string>
-    <string name="dynamic_budget_income_desc">মূল %1$s + এই মাসে প্রাপ্ত %2$s।</string>
-    <string name="dynamic_budget_no_income_desc">মূল %1$s। প্রাপ্ত যে কোনো আয় স্বয়ংক্রিয়ভাবে আপনার ব্যয়ের সীমা বৃদ্ধি করবে।</string>
-    <string name="fixed_budget_limit_desc">%1$s এর নির্দিষ্ট সর্বোচ্চ সীমা। প্রাপ্ত টাকা এই সীমা বাড়ায় না।</string>
     <string name="save_target">লক্ষ্য সংরক্ষণ করুন</string>
     <string name="action_clear_input">মুছুন</string>
-    <string name="dynamic_budget_badge_desc">মূল %1$s + আয় থেকে %2$s</string>
     <string name="action_remove_budget">বাজেট মুছুন</string>
     <string name="adjust_balance_title">ব্যালেন্স সমন্বয়</string>
     <string name="adjust_balance_subtitle">আপনার আসল ব্যাংক বা নগদ ব্যালেন্সের সাথে মেলাতে ব্যালেন্স আপডেট করুন। সাইফার একটি পরিষ্কার সমন্বয় এন্ট্রি রেকর্ড করবে।</string>
     <string name="adjust_balance_current">বর্তমান ব্যালেন্স</string>
-    <string name="adjust_balance_new_label">নতুন আসল ব্যালেন্স</string>
     <string name="adjust_balance_income_added">+%1$s (আয় হিসেবে যুক্ত হবে)</string>
     <string name="adjust_balance_expense_logged">-%1$s (ব্যয় হিসেবে যুক্ত হবে)</string>
     <string name="adjust_balance_no_change">ব্যালেন্স মিলে গেছে (কোনো পরিবর্তনের প্রয়োজন নেই)</string>
@@ -446,9 +418,7 @@
     <string name="custom_category_error_exists">এই নামের ক্যাটাগরি ইতিমধ্যে রয়েছে</string>
     <string name="custom_category_badge">কাস্টম</string>
 
-    <string name="pro_title">Cipher Pro</string>
     <string name="pro_subtitle">অফলাইন ফাইন্যান্সিয়াল ভল্ট আনলক করুন</string>
-    <string name="pro_badge_lifetime">লাইফটাইম অ্যাক্সেস</string>
     <string name="pro_btn_upgrade">প্রো-তে আপগ্রেড করুন</string>
     <string name="pro_perk_unlimited_accounts_title">সীমাহীন অ্যাকাউন্ট ও কার্ড</string>
     <string name="pro_perk_unlimited_accounts_desc">সীমাহীন ব্যাঙ্ক অ্যাকাউন্ট, ক্রেডিট কার্ড এবং ডিজিটাল ওয়ালেট ট্র্যাক করুন।</string>
@@ -524,7 +494,6 @@
 
     <string name="account_create_title">অ্যাকাউন্ট তৈরি করুন</string>
     <string name="account_edit_title">অ্যাকাউন্ট সম্পাদনা</string>
-    <string name="account_form_subtitle">কার্ড থিম, ব্যালেন্স এবং বিবরণ কাস্টমাইজ করুন</string>
     <string name="account_starting_balance_label">শুরুর ব্যালেন্স</string>
     <string name="account_outstanding_balance_label">বকেয়া / শুরুর ব্যালেন্স</string>
     <string name="account_starting_balance_desc">লেনদেন শুরু হওয়ার আগের প্রারম্ভিক ব্যালেন্স</string>
@@ -608,7 +577,6 @@
     <string name="transfer_subtitle">আপনার অ্যাকাউন্টগুলির মধ্যে সহজে টাকা স্থানান্তর করুন</string>
     <string name="transfer_from">উৎস অ্যাকাউন্ট (হতে)</string>
     <string name="transfer_to">গন্তব্য অ্যাকাউন্ট (এ)</string>
-    <string name="transfer_amount_label">স্থানান্তরের পরিমাণ</string>
     <string name="transfer_action_btn">স্থানান্তর নিশ্চিত করুন</string>
     <string name="transfer_note_label">স্থানান্তর নোট / বিবরণ (ঐচ্ছিক)</string>
     <string name="transfer_note_placeholder">যেমন: ক্রেডিট কার্ড বিল পরিশোধ, মাসিক সঞ্চয়</string>
@@ -632,7 +600,6 @@
     <string name="notify_action_switch_account">অ্যাকাউন্ট পরিবর্তন</string>
     <string name="notify_action_discard">বাতিল করুন</string>
     <string name="notify_action_keep">রাখুন</string>
-    <string name="notify_action_save_anyway">তবুও সংরক্ষণ করুন</string>
     <string name="notify_title_review_transaction">লেনদেন পর্যালোচনা</string>
     <string name="notify_title_duplicate_transaction">অনুরূপ লেনদেন এড়িয়ে যাওয়া হয়েছে</string>
     <string name="notify_desc_duplicate_transaction">%2$s-এ %1$s এর সাম্প্রতিক লেনদেনের সাথে মিলে গেছে।</string>
@@ -655,7 +622,6 @@
     <string name="pro_gate_accent_colors_desc">সাইফার প্রো-এর সাথে সমস্ত ১৮টি প্রাণবন্ত প্যান্টোন ও ডিজাইনার থিম রঙ আনলক করুন।</string>
 
     <string name="custom_category_new">+ নতুন বিভাগ</string>
-    <string name="custom_date_title">কাস্টম তারিখ</string>
     <string name="onboarding_capture_tour_badge">১০০% ব্যক্তিগত ও অন-ডিভাইস</string>
     <string name="onboarding_capture_tour_step">স্বয়ংক্রিয় ট্র্যাকিং</string>
     <string name="onboarding_capture_tour_subtitle">যেকোনো ব্যাংক বা UPI অ্যাপ দিয়ে লেনদেন করলে Cipher তাৎক্ষণিকভাবে স্বয়ংক্রিয়ভাবে তা রেকর্ড করে — সম্পূর্ণ গোপনে আপনার ফোনে।</string>
@@ -700,10 +666,6 @@
         <item quantity="one">%d দিন</item>
         <item quantity="other">%d দিন</item>
     </plurals>
-    <plurals name="days_left">
-        <item quantity="one">%1$d দিন বাকি</item>
-        <item quantity="other">%1$d দিন বাকি</item>
-    </plurals>
     <string name="onboarding_returning_title">আপনি কি ইতিমধ্যে Cipher ব্যবহার করেন?</string>
     <string name="onboarding_restore_backup_short">ব্যাকআপ পুনরুদ্ধার</string>
     <string name="backup_password_dialog_title">আপনার ব্যাকআপ পাসওয়ার্ড</string>
@@ -732,8 +694,6 @@
     <string name="whats_new_v670_splits_desc">আরও পরিষ্কার স্প্লিট কার্ড ও শিট, এবং এখন ক্যাটাগরি, অ্যাকাউন্ট ও নোট যোগ করা যাবে।</string>
     <string name="whats_new_v670_fixes_title">পলিশ ও ফিক্স</string>
     <string name="whats_new_v670_fixes_desc">ফিল্টার ক্যাটাগরি আরও কমপ্যাক্ট করা হয়েছে এবং মুছে ফেলা লেনদেন আনডু করলে আর ডুপ্লিকেট নোটিফিকেশন যাবে না।</string>
-    <string name="whats_new_v661_backup_title">স্বয়ংক্রিয় ব্যাকআপ রিমাইন্ডার</string>
-    <string name="whats_new_v661_backup_desc">ব্যাকআপ পুনরুদ্ধারের পর Cipher এখন জিজ্ঞাসা করে আপনি স্বয়ংক্রিয় ব্যাকআপ আবার চালু করতে চান কিনা।</string>
     <string name="whats_new_v661_fixes_title">সমাধান</string>
     <string name="whats_new_v661_fixes_desc">মাস পরিবর্তন হলে ড্যাশবোর্ড এখন স্বয়ংক্রিয়ভাবে নতুন মাসে চলে যায়।</string>
     <string name="whats_new_v661_polish_title">ভাষা ও পারফরম্যান্স</string>

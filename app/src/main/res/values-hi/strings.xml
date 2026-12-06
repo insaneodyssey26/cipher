@@ -55,7 +55,6 @@
     <string name="period_custom">कस्टम</string>
 
     <string name="overview">अवलोकन</string>
-    <string name="no_spending_recorded">कोई खर्च दर्ज नहीं हुआ</string>
     <string name="no_spending_desc">इस अवधि के लेनदेन यहाँ दिखाई देंगे।</string>
     <string name="no_spend_streak">नो-स्पेंड स्ट्रीक</string>
     <string name="daily_average">दैनिक औसत</string>
@@ -64,11 +63,6 @@
     <string name="on_track">सही दिशा में</string>
     <string name="over_budget">बजट से अधिक</string>
     <string name="used">प्रयुक्त</string>
-    <string name="fixed">निश्चित</string>
-    <string name="dynamic">गतिशील</string>
-    <string name="remaining">शेष</string>
-    <string name="exceeded">अधिक</string>
-    <string name="spent_of">%2$s में से %1$s खर्च</string>
     <string name="safe_daily_spend">सुरक्षित दैनिक खर्च</string>
     <string name="cash_flow_trend">नकदी प्रवाह रुझान</string>
     <string name="not_enough_data_trend">रुझान दिखाने के लिए पर्याप्त डेटा नहीं है।\nलेनदेन जोड़ते रहें!</string>
@@ -94,7 +88,6 @@
     <string name="cat_general">सामान्य</string>
 
     <string name="filter_title">लेनदेन फ़िल्टर करें</string>
-    <string name="filter_subtitle">लेनदेन प्रकार, श्रेणी और राशि द्वारा छांटें</string>
     <string name="tx_type">लेनदेन का प्रकार</string>
     <string name="categories_header">श्रेणियाँ</string>
     <string name="amount_range">राशि सीमा</string>
@@ -153,14 +146,7 @@
     <string name="net_surplus">शुद्ध अधिशेष</string>
     <string name="net_deficit">शुद्ध घाटा</string>
     <string name="active_suffix">सक्रिय</string>
-    <string name="set_category_budget">श्रेणी बजट निर्धारित करें</string>
     <string name="set_spending_limit_for">%1$s के लिए खर्च की सीमा निर्धारित करें</string>
-    <string name="percent_of_expenses">कुल खर्च का %1$s%%</string>
-    <string name="avg_spend_header">औसत खर्च</string>
-    <string name="count_header">संख्या</string>
-    <string name="largest_header">अधिकतम</string>
-    <string name="top_merchants">शीर्ष व्यापारी</string>
-    <string name="transactions_header">लेनदेन</string>
     <string name="limit_suffix">सीमा</string>
     <string name="monthly_limit_label">मासिक सीमा (%1$s)</string>
     <string name="action_remove_limit">सीमा हटाएं</string>
@@ -194,8 +180,6 @@
     <string name="notify_budget_desc" formatted="false">बजट के 50%, 90% या 100% तक पहुंचने पर चेतावनी</string>
     <string name="notify_daily_title">दैनिक खर्च सारांश</string>
     <string name="notify_daily_desc">आज के कुल खर्च का शाम का विवरण</string>
-    <string name="notify_monthly_title">मासिक विश्लेषण</string>
-    <string name="notify_monthly_desc">हर महीने की 1 तारीख को खर्च सारांश और विवरण</string>
     <string name="notify_subs_title">सदस्यता अनुस्मारक</string>
     <string name="notify_subs_desc">आगामी नवीनीकरण और ऑटो-लॉग अलर्ट</string>
     <string name="notify_uncategorized_title">अवर्गीकृत अनुस्मारक</string>
@@ -329,7 +313,6 @@
     <string name="onboarding_perm_notif_desc">डिजिटल वॉलेट और यूपीआई ऐप्स से लेनदेन कैप्चर करता है।</string>
     <string name="onboarding_perm_alerts_title">खर्च और बजट अलर्ट</string>
     <string name="onboarding_perm_alerts_desc">दैनिक खर्च सारांश और बजट सीमा चेतावनी भेजता है।</string>
-    <string name="onboarding_status_active">सक्रिय</string>
     <string name="onboarding_take_tour">त्वरित भ्रमण लें</string>
     <string name="onboarding_theme_mode_system">सिस्टम</string>
     <string name="onboarding_theme_mode_light">लाइट</string>
@@ -399,29 +382,18 @@
     <string name="action_undo">पूर्ववत करें</string>
 
     <string name="monthly_spending_target">मासिक खर्च लक्ष्य</string>
-    <string name="budget_empty_desc">दैनिक सुरक्षित खर्च की गति को ट्रैक करने और अपने मासिक लक्ष्यों से आगे रहने के लिए एक बजट सीमा निर्धारित करें।</string>
-    <string name="set_budget_target">बजट लक्ष्य निर्धारित करें</string>
     <string name="set_baseline_budget_subtitle">अपना आधार बजट और समायोजन नियम सेट करें</string>
-    <string name="monthly_base_limit_label">मासिक आधार सीमा (%1$s)</string>
-    <string name="monthly_base_limit_placeholder">उदा. 40,000</string>
     <string name="budget_behavior_header">बजट व्यवहार</string>
     <string name="fixed_limit_title">निश्चित सीमा</string>
     <string name="fixed_limit_desc">सख्त मासिक सीमा। आय जोड़ी नहीं जाती है।</string>
     <string name="dynamic_budget_title">डायनामिक बजट</string>
     <string name="dynamic_budget_desc">प्राप्त आय आपकी मासिक सीमा को बढ़ाती है।</string>
-    <string name="total_monthly_budget">कुल मासिक बजट</string>
-    <string name="fixed_monthly_limit">निश्चित मासिक सीमा</string>
-    <string name="dynamic_budget_income_desc">आधार %1$s + इस महीने प्राप्त %2$s।</string>
-    <string name="dynamic_budget_no_income_desc">आधार %1$s। प्राप्त कोई भी आय स्वचालित रूप से आपकी खर्च सीमा बढ़ा देगी।</string>
-    <string name="fixed_budget_limit_desc">%1$s की सख्त सीमा। प्राप्त राशि इस सीमा को नहीं बढ़ाती है।</string>
     <string name="save_target">लक्ष्य सहेजें</string>
     <string name="action_clear_input">साफ़ करें</string>
-    <string name="dynamic_budget_badge_desc">आधार %1$s + आय से %2$s</string>
     <string name="action_remove_budget">बजट हटाएं</string>
     <string name="adjust_balance_title">बैलेंस समायोजित करें</string>
     <string name="adjust_balance_subtitle">अपने वास्तविक बैंक या नकद बैलेंस से मिलान करने के लिए बैलेंस अपडेट करें। साइफ़र एक स्पष्ट समायोजन प्रविष्टि रिकॉर्ड करेगा।</string>
     <string name="adjust_balance_current">वर्तमान बैलेंस</string>
-    <string name="adjust_balance_new_label">नया वास्तविक बैलेंस</string>
     <string name="adjust_balance_income_added">+%1$s (आय के रूप में दर्ज होगा)</string>
     <string name="adjust_balance_expense_logged">-%1$s (खर्च के रूप में दर्ज होगा)</string>
     <string name="adjust_balance_no_change">बैलेंस मेल खाता है (किसी समायोजन की आवश्यकता नहीं)</string>
@@ -445,9 +417,7 @@
     <string name="custom_category_error_exists">इस नाम की श्रेणी पहले से मौजूद है</string>
     <string name="custom_category_badge">कस्टम</string>
 
-    <string name="pro_title">Cipher Pro</string>
     <string name="pro_subtitle">परम ऑफ़लाइन वित्तीय वॉल्ट अनलॉक करें</string>
-    <string name="pro_badge_lifetime">लाइफटाइम एक्सेस</string>
     <string name="pro_btn_upgrade">प्रो में अपग्रेड करें</string>
     <string name="pro_perk_unlimited_accounts_title">असीमित खाते और कार्ड</string>
     <string name="pro_perk_unlimited_accounts_desc">असीमित बैंक खाते, क्रेडिट कार्ड और डिजिटल वॉलेट ट्रैक करें।</string>
@@ -523,7 +493,6 @@
 
     <string name="account_create_title">खाता बनाएं</string>
     <string name="account_edit_title">खाता संपादित करें</string>
-    <string name="account_form_subtitle">कार्ड थीम, शेष राशि और विवरण कस्टमाइज़ करें</string>
     <string name="account_starting_balance_label">प्रारंभिक शेष राशि</string>
     <string name="account_outstanding_balance_label">बकाया / प्रारंभिक शेष राशि</string>
     <string name="account_starting_balance_desc">दर्ज लेन-देन से पहले की प्रारंभिक शेष राशि</string>
@@ -607,7 +576,6 @@
     <string name="transfer_subtitle">अपने खातों के बीच आसानी से पैसे स्थानांतरित करें</string>
     <string name="transfer_from">स्रोत खाता (से)</string>
     <string name="transfer_to">गंतव्य खाता (को)</string>
-    <string name="transfer_amount_label">अंतरण राशि</string>
     <string name="transfer_action_btn">अंतरण की पुष्टि करें</string>
     <string name="transfer_note_label">अंतरण विवरण (वैकल्पिक)</string>
     <string name="transfer_note_placeholder">उदा. क्रेडिट कार्ड बिल भुगतान, मासिक बचत</string>
@@ -631,7 +599,6 @@
     <string name="notify_action_switch_account">खाता बदलें</string>
     <string name="notify_action_discard">हटाएं</string>
     <string name="notify_action_keep">रखें</string>
-    <string name="notify_action_save_anyway">फिर भी सहेजें</string>
     <string name="notify_title_review_transaction">लेनदेन की समीक्षा करें</string>
     <string name="notify_title_duplicate_transaction">डुप्लिकेट लेनदेन छोड़ा गया</string>
     <string name="notify_desc_duplicate_transaction">%2$s पर %1$s का लेनदेन हाल ही के लेनदेन से मेल खाता है।</string>
@@ -654,7 +621,6 @@
     <string name="pro_gate_accent_colors_desc">साइफर प्रो के साथ सभी 18 जीवंत पैनटोन और डिज़ाइनर थीम रंग अनलॉक करें।</string>
 
     <string name="custom_category_new">+ नई श्रेणी</string>
-    <string name="custom_date_title">कस्टम तिथि</string>
     <string name="onboarding_capture_tour_badge">100% निजी और आपके फ़ोन पर</string>
     <string name="onboarding_capture_tour_step">स्वचालित ट्रैकिंग</string>
     <string name="onboarding_capture_tour_subtitle">जब भी आप किसी बैंक या UPI ऐप से भुगतान करते हैं, Cipher तुरंत इसे रिकॉर्ड करता है — पूरी तरह से आपके फ़ोन पर सुरक्षित।</string>
@@ -699,10 +665,6 @@
         <item quantity="one">%d दिन</item>
         <item quantity="other">%d दिन</item>
     </plurals>
-    <plurals name="days_left">
-        <item quantity="one">%1$d दिन शेष</item>
-        <item quantity="other">%1$d दिन शेष</item>
-    </plurals>
     <string name="onboarding_returning_title">क्या आप पहले से Cipher इस्तेमाल करते हैं?</string>
     <string name="onboarding_restore_backup_short">बैकअप पुनर्स्थापित करें</string>
     <string name="backup_password_dialog_title">आपका बैकअप पासवर्ड</string>
@@ -731,8 +693,6 @@
     <string name="whats_new_v670_splits_desc">साफ़-सुथरे स्प्लिट कार्ड और शीट, साथ ही अब कैटेगरी, अकाउंट और नोट जोड़ने की सुविधा।</string>
     <string name="whats_new_v670_fixes_title">पॉलिश और सुधार</string>
     <string name="whats_new_v670_fixes_desc">फ़िल्टर कैटेगरी अब ज़्यादा कॉम्पैक्ट हैं और डिलीट को अनडू करने पर दोबारा नोटिफ़िकेशन नहीं आता।</string>
-    <string name="whats_new_v661_backup_title">ऑटो-बैकअप रिमाइंडर</string>
-    <string name="whats_new_v661_backup_desc">बैकअप पुनर्स्थापित करने के बाद, Cipher अब पूछता है कि क्या आप ऑटो-बैकअप फिर से चालू करना चाहते हैं।</string>
     <string name="whats_new_v661_fixes_title">सुधार</string>
     <string name="whats_new_v661_fixes_desc">महीना बदलने पर डैशबोर्ड अब अपने आप नए महीने में बदल जाता है।</string>
     <string name="whats_new_v661_polish_title">भाषा और प्रदर्शन</string>

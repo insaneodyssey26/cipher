@@ -61,7 +61,6 @@
     <string name="period_custom">Custom</string>
 
     <string name="overview">Overview</string>
-    <string name="no_spending_recorded">No spending recorded</string>
     <string name="no_spending_desc">Transactions in this period will appear here.</string>
     <string name="no_spend_streak">No-Spend Streak</string>
     <string name="daily_average">Daily Average</string>
@@ -70,11 +69,6 @@
     <string name="on_track">On Track</string>
     <string name="over_budget">Over Budget</string>
     <string name="used">Used</string>
-    <string name="fixed">Fixed</string>
-    <string name="dynamic">Dynamic</string>
-    <string name="remaining">remaining</string>
-    <string name="exceeded">exceeded</string>
-    <string name="spent_of">%1$s spent of %2$s</string>
     <string name="safe_daily_spend">Safe Daily Spend</string>
     <string name="cash_flow_trend">Cash Flow Trend</string>
     <string name="not_enough_data_trend">Not enough data to map a trend.\nKeep logging transactions!</string>
@@ -101,7 +95,6 @@
     <string name="cat_general">General</string>
 
     <string name="filter_title">Filter Transactions</string>
-    <string name="filter_subtitle">Refine by transaction type, categories &amp; amount</string>
     <string name="tx_type">Transaction Type</string>
     <string name="categories_header">Categories</string>
     <string name="amount_range">Amount Range</string>
@@ -161,14 +154,7 @@
     <string name="net_surplus">Net Surplus</string>
     <string name="net_deficit">Net Deficit</string>
     <string name="active_suffix">Active</string>
-    <string name="set_category_budget">Set Category Budget</string>
     <string name="set_spending_limit_for">Set a spending limit for %1$s</string>
-    <string name="percent_of_expenses">%1$s%% of total expenses</string>
-    <string name="avg_spend_header">AVG SPEND</string>
-    <string name="count_header">COUNT</string>
-    <string name="largest_header">LARGEST</string>
-    <string name="top_merchants">TOP MERCHANTS</string>
-    <string name="transactions_header">TRANSACTIONS</string>
     <string name="limit_suffix">Limit</string>
     <string name="monthly_limit_label">Monthly Limit (%1$s)</string>
     <string name="action_remove_limit">Remove Limit</string>
@@ -202,8 +188,6 @@
     <string name="notify_budget_desc" formatted="false">Warnings when reaching 50%, 90%, or 100% of budget</string>
     <string name="notify_daily_title">Daily Spending Summary</string>
     <string name="notify_daily_desc">Evening recap of today\'s total expenses</string>
-    <string name="notify_monthly_title">Monthly Wrapped</string>
-    <string name="notify_monthly_desc">Monthly spending recap &amp; insights on 1st of every month</string>
     <string name="notify_subs_title">Subscription Reminders</string>
     <string name="notify_subs_desc">Upcoming renewal dues and auto-log alerts</string>
     <string name="notify_uncategorized_title">Uncategorized Reminders</string>
@@ -371,7 +355,6 @@
     <string name="onboarding_perm_notif_desc">Extracts transactions from digital wallets and UPI apps.</string>
     <string name="onboarding_perm_alerts_title">Spending &amp; Budget Alerts</string>
     <string name="onboarding_perm_alerts_desc">Sends daily spending summaries and budget threshold warnings.</string>
-    <string name="onboarding_status_active">ACTIVE</string>
     <string name="onboarding_take_tour">Take a Quick Tour</string>
     <string name="onboarding_theme_mode_system">System</string>
     <string name="onboarding_theme_mode_light">Light</string>
@@ -411,8 +394,6 @@
     <string name="whats_new_v670_splits_desc">Cleaner split cards and sheet, plus you can now pick a category, choose an account, and add a quick note.</string>
     <string name="whats_new_v670_fixes_title">Polish &amp; Fixes</string>
     <string name="whats_new_v670_fixes_desc">Filter categories are way more compact, and undoing a deleted transaction won\'t fire a duplicate notification.</string>
-    <string name="whats_new_v661_backup_title">Auto-Backup Reminder</string>
-    <string name="whats_new_v661_backup_desc">After restoring a backup, Cipher now asks if you want to turn auto-backup back on.</string>
     <string name="whats_new_v661_fixes_title">Fixes</string>
     <string name="whats_new_v661_fixes_desc">The dashboard now switches to the new month automatically when the month changes.</string>
     <string name="whats_new_v661_polish_title">Language &amp; Performance</string>
@@ -513,11 +494,7 @@
     <string name="action_undo">UNDO</string>
 
     <string name="monthly_spending_target">Monthly Spending Target</string>
-    <string name="budget_empty_desc">Set a budget limit to track daily safe-spend velocity and stay ahead of your monthly targets.</string>
-    <string name="set_budget_target">Set Budget Target</string>
     <string name="set_baseline_budget_subtitle">Set your baseline budget and adjustment rules</string>
-    <string name="monthly_base_limit_label">Monthly Base Limit (%1$s)</string>
-    <string name="monthly_base_limit_placeholder">e.g. 40,000</string>
     <string name="budget_scope_header">BUDGET SCOPE</string>
     <string name="budget_scope_all_accounts">All Accounts</string>
     <string name="budget_behavior_header">BUDGET BEHAVIOR</string>
@@ -525,20 +502,12 @@
     <string name="fixed_limit_desc">Strict monthly ceiling. Income is not added.</string>
     <string name="dynamic_budget_title">Dynamic Budget</string>
     <string name="dynamic_budget_desc">Income received expands your monthly limit.</string>
-    <string name="total_monthly_budget">Total Monthly Budget</string>
-    <string name="fixed_monthly_limit">Fixed Monthly Limit</string>
-    <string name="dynamic_budget_income_desc">Base %1$s + %2$s received this month.</string>
-    <string name="dynamic_budget_no_income_desc">Base %1$s. Any income received will automatically expand your spending limit.</string>
-    <string name="fixed_budget_limit_desc">Strict ceiling of %1$s. Money received does not increase this limit.</string>
     <string name="save_target">Save Target</string>
     <string name="action_clear_input">Clear</string>
     <string name="action_remove_budget">Remove Budget</string>
-    <string name="dynamic_budget_badge_desc">Base %1$s + %2$s from income</string>
-    <string name="custom_date_title">Custom Date</string>
     <string name="adjust_balance_title">Adjust Balance</string>
     <string name="adjust_balance_subtitle">Update your balance to match your actual bank or cash balance. Cipher will record a clean adjustment entry.</string>
     <string name="adjust_balance_current">Current Balance</string>
-    <string name="adjust_balance_new_label">New Actual Balance</string>
     <string name="adjust_balance_income_added">+%1$s (Income will be logged)</string>
     <string name="adjust_balance_expense_logged">-%1$s (Expense will be logged)</string>
     <string name="adjust_balance_no_change">Balances match (no adjustment needed)</string>
@@ -564,9 +533,7 @@
     <string name="custom_category_badge">Custom</string>
     <string name="custom_category_long_press_hint">Long press custom categories to edit or delete</string>
 
-    <string name="pro_title">Cipher Pro</string>
     <string name="pro_subtitle">Unlock the ultimate offline financial vault</string>
-    <string name="pro_badge_lifetime">LIFETIME ACCESS</string>
     <string name="pro_btn_upgrade">Upgrade to Pro</string>
     <string name="pro_perk_unlimited_accounts_title">Unlimited Accounts &amp; Cards</string>
     <string name="pro_perk_unlimited_accounts_desc">Track unlimited bank accounts, credit cards, and digital wallets.</string>
@@ -647,7 +614,6 @@
 
     <string name="account_create_title">Create Account</string>
     <string name="account_edit_title">Edit Account</string>
-    <string name="account_form_subtitle">Customise card theme, balance &amp; details</string>
     <string name="account_starting_balance_label">STARTING BALANCE</string>
     <string name="account_outstanding_balance_label">OUTSTANDING / STARTING BALANCE</string>
     <string name="account_starting_balance_desc">Initial starting balance before recorded transactions</string>
@@ -731,7 +697,6 @@
     <string name="transfer_subtitle">Move money between your accounts seamlessly</string>
     <string name="transfer_from">FROM ACCOUNT</string>
     <string name="transfer_to">TO ACCOUNT</string>
-    <string name="transfer_amount_label">TRANSFER AMOUNT</string>
     <string name="transfer_action_btn">Confirm Transfer</string>
     <string name="transfer_note_label">TRANSFER NOTE / DESCRIPTION (OPTIONAL)</string>
     <string name="transfer_note_placeholder">e.g. Credit Card Bill Payment, Monthly Savings</string>
@@ -755,7 +720,6 @@
     <string name="notify_action_switch_account">Switch Account</string>
     <string name="notify_action_discard">Discard</string>
     <string name="notify_action_keep">Keep</string>
-    <string name="notify_action_save_anyway">Save Anyway</string>
     <string name="notify_action_add_to_dashboard">Add to Dashboard</string>
     <string name="notify_action_skip">Skip</string>
     <string name="notify_title_review_transaction">Review Transaction</string>
@@ -868,10 +832,6 @@
     <plurals name="no_spend_streak_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
-    </plurals>
-    <plurals name="days_left">
-        <item quantity="one">%1$d day left</item>
-        <item quantity="other">%1$d days left</item>
     </plurals>
     <string name="onboarding_returning_title">Already using Cipher?</string>
     <string name="onboarding_restore_backup_short">Restore backup</string>

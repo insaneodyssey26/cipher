@@ -54,7 +54,6 @@
     <string name="period_custom">Benutzerdefiniert</string>
 
     <string name="overview">Übersicht</string>
-    <string name="no_spending_recorded">Keine Ausgaben erfasst</string>
     <string name="no_spending_desc">Transaktionen in diesem Zeitraum werden hier angezeigt.</string>
     <string name="no_spend_streak">Ausgabenfreie Serie</string>
     <string name="daily_average">Tagesdurchschnitt</string>
@@ -63,11 +62,6 @@
     <string name="on_track">Im Plan</string>
     <string name="over_budget">Über Budget</string>
     <string name="used">Verwendet</string>
-    <string name="fixed">Fest</string>
-    <string name="dynamic">Dynamisch</string>
-    <string name="remaining">verbleibend</string>
-    <string name="exceeded">überschritten</string>
-    <string name="spent_of">%1$s ausgegeben von %2$s</string>
     <string name="safe_daily_spend">Sicheres Tagesbudget</string>
     <string name="cash_flow_trend">Cashflow-Trend</string>
     <string name="not_enough_data_trend">Nicht genügend Daten für einen Trend.\nErfassen Sie weitere Transaktionen!</string>
@@ -93,7 +87,6 @@
     <string name="cat_general">Allgemein</string>
 
     <string name="filter_title">Transaktionen filtern</string>
-    <string name="filter_subtitle">Nach Typ, Kategorien und Betrag filtern</string>
     <string name="tx_type">Transaktionstyp</string>
     <string name="categories_header">Kategorien</string>
     <string name="amount_range">Betragsspanne</string>
@@ -154,14 +147,7 @@
     <string name="net_surplus">Nettoüberschuss</string>
     <string name="net_deficit">Nettodefizit</string>
     <string name="active_suffix">Aktiv</string>
-    <string name="set_category_budget">Kategorie-Budget festlegen</string>
     <string name="set_spending_limit_for">Ausgabenlimit festlegen für %1$s</string>
-    <string name="percent_of_expenses">%1$s%% der Gesamtausgaben</string>
-    <string name="avg_spend_header">DURCHSCHNITT</string>
-    <string name="count_header">ANZAHL</string>
-    <string name="largest_header">GRÖSSTE</string>
-    <string name="top_merchants">TOP-HÄNDLER</string>
-    <string name="transactions_header">TRANSAKTIONEN</string>
     <string name="limit_suffix">Limit</string>
     <string name="monthly_limit_label">Monatliches Limit (%1$s)</string>
     <string name="action_remove_limit">Limit entfernen</string>
@@ -195,8 +181,6 @@
     <string name="notify_budget_desc" formatted="false">Warnungen bei Erreichen von 50%, 90% oder 100% des Budgets</string>
     <string name="notify_daily_title">Tägliche Ausgabenübersicht</string>
     <string name="notify_daily_desc">Abendliche Zusammenfassung der heutigen Gesamtausgaben</string>
-    <string name="notify_monthly_title">Monatsrückblick</string>
-    <string name="notify_monthly_desc">Monatliche Zusammenfassung &amp; Einblicke am 1. jedes Monats</string>
     <string name="notify_subs_title">Abo-Erinnerungen</string>
     <string name="notify_subs_desc">Anstehende Verlängerungsfristen und automatische Benachrichtigungen</string>
     <string name="notify_uncategorized_title">Erinnerungen für Unkategorisiertes</string>
@@ -330,7 +314,6 @@
     <string name="onboarding_perm_notif_desc">Liest Transaktionen aus Wallet- und Zahlungs-Apps aus.</string>
     <string name="onboarding_perm_alerts_title">Ausgaben- &amp; Budgetwarnungen</string>
     <string name="onboarding_perm_alerts_desc">Sendet tägliche Zusammenfassungen und Budgetgrenzen-Warnungen.</string>
-    <string name="onboarding_status_active">AKTIV</string>
     <string name="onboarding_take_tour">Kurze Tour ansehen</string>
     <string name="onboarding_theme_mode_system">System</string>
     <string name="onboarding_theme_mode_light">Hell</string>
@@ -400,29 +383,18 @@
     <string name="action_undo">RÜCKGÄNGIG</string>
 
     <string name="monthly_spending_target">Monatliches Ausgabenziel</string>
-    <string name="budget_empty_desc">Legen Sie ein Budgetlimit fest, um Ihre tägliche Ausgabengeschwindigkeit zu verfolgen und Ihre Monatsziele einzuhalten.</string>
-    <string name="set_budget_target">Budgetziel festlegen</string>
     <string name="set_baseline_budget_subtitle">Legen Sie Ihr Basisbudget und Ihre Anpassungsregeln fest</string>
-    <string name="monthly_base_limit_label">Monatliches Basislimit (%1$s)</string>
-    <string name="monthly_base_limit_placeholder">z.B. 40.000</string>
     <string name="budget_behavior_header">BUDGETVERHALTEN</string>
     <string name="fixed_limit_title">Festes Limit</string>
     <string name="fixed_limit_desc">Strikte monatliche Obergrenze. Einnahmen werden nicht hinzugefügt.</string>
     <string name="dynamic_budget_title">Dynamisches Budget</string>
     <string name="dynamic_budget_desc">Erhaltende Einnahmen erweitern Ihr monatliches Limit.</string>
-    <string name="total_monthly_budget">Gesamtes Monatsbudget</string>
-    <string name="fixed_monthly_limit">Festes Monatslimit</string>
-    <string name="dynamic_budget_income_desc">Basis %1$s + %2$s in diesem Monat erhalten.</string>
-    <string name="dynamic_budget_no_income_desc">Basis %1$s. Jedes erhaltene Einkommen erweitert automatisch Ihr Ausgabenlimit.</string>
-    <string name="fixed_budget_limit_desc">Strikte Obergrenze von %1$s. Erhaltenes Geld erhöht dieses Limit nicht.</string>
     <string name="save_target">Ziel speichern</string>
     <string name="action_clear_input">Löschen</string>
-    <string name="dynamic_budget_badge_desc">Basis %1$s + %2$s aus Einnahmen</string>
     <string name="action_remove_budget">Budget entfernen</string>
     <string name="adjust_balance_title">Kontostand anpassen</string>
     <string name="adjust_balance_subtitle">Aktualisieren Sie Ihren Kontostand passend zu Ihrem tatsächlichen Bank- oder Bargeldbestand. Cipher zeichnet eine saubere Anpassungsbuchung auf.</string>
     <string name="adjust_balance_current">Aktueller Kontostand</string>
-    <string name="adjust_balance_new_label">Neuer tatsächlicher Kontostand</string>
     <string name="adjust_balance_income_added">+%1$s (Wird als Einnahme erfasst)</string>
     <string name="adjust_balance_expense_logged">-%1$s (Wird als Ausgabe erfasst)</string>
     <string name="adjust_balance_no_change">Kontostände stimmen überein (keine Anpassung erforderlich)</string>
@@ -446,9 +418,7 @@
     <string name="custom_category_error_exists">Eine Kategorie mit diesem Namen existiert bereits</string>
     <string name="custom_category_badge">Eigene</string>
 
-    <string name="pro_title">Cipher Pro</string>
     <string name="pro_subtitle">Schalte den ultimativen Offline-Finanztresor frei</string>
-    <string name="pro_badge_lifetime">LEBENSLANGER ZUGANG</string>
     <string name="pro_btn_upgrade">Auf Pro upgraden</string>
     <string name="pro_perk_unlimited_accounts_title">Unbegrenzte Konten &amp; Karten</string>
     <string name="pro_perk_unlimited_accounts_desc">Verwalte unbegrenzt viele Bankkonten, Kreditkarten und digitale Wallets.</string>
@@ -516,7 +486,6 @@
 
     <string name="account_create_title">Konto erstellen</string>
     <string name="account_edit_title">Konto bearbeiten</string>
-    <string name="account_form_subtitle">Kartendesign, Kontostand und Details anpassen</string>
     <string name="account_starting_balance_label">ANFANGSBESTAND</string>
     <string name="account_outstanding_balance_label">OFFENER / ANFANGSBESTAND</string>
     <string name="account_starting_balance_desc">Startguthaben vor erfassten Transaktionen</string>
@@ -600,7 +569,6 @@
     <string name="transfer_subtitle">Geld nahtlos zwischen Ihren Konten übertragen</string>
     <string name="transfer_from">QUELLKONTO</string>
     <string name="transfer_to">ZIELKONTO</string>
-    <string name="transfer_amount_label">ÜBERWEISUNGSBETRAG</string>
     <string name="transfer_action_btn">Überweisung bestätigen</string>
     <string name="transfer_note_label">NOTIZ / BESCHREIBUNG (OPTIONAL)</string>
     <string name="transfer_note_placeholder">z.B. Kreditkartenabrechnung, Monatliches Sparen</string>
@@ -624,7 +592,6 @@
     <string name="notify_action_switch_account">Konto wechseln</string>
     <string name="notify_action_discard">Verwerfen</string>
     <string name="notify_action_keep">Behalten</string>
-    <string name="notify_action_save_anyway">Trotzdem speichern</string>
     <string name="notify_title_review_transaction">Transaktion prüfen</string>
     <string name="notify_title_duplicate_transaction">Doppelte Transaktion übersprungen</string>
     <string name="notify_desc_duplicate_transaction">%1$s bei %2$s stimmte mit einer kürzlichen Transaktion überein.</string>
@@ -647,7 +614,6 @@
     <string name="pro_gate_accent_colors_desc">Schalten Sie alle 18 lebendigen Pantone- und Designer-Akzentthemen mit Cipher Pro frei.</string>
 
     <string name="custom_category_new">+ Neue Kategorie</string>
-    <string name="custom_date_title">Benutzerdefiniertes Datum</string>
     <string name="onboarding_capture_tour_badge">100% Privat &amp; Auf Ihrem Gerät</string>
     <string name="onboarding_capture_tour_step">AUTOMATISCHE ERFASSUNG</string>
     <string name="onboarding_capture_tour_subtitle">Wann immer Sie mit einer Bank oder Bezahl-App bezahlen, erfasst Cipher dies sofort — 100% privat auf Ihrem Telefon.</string>
@@ -692,10 +658,6 @@
         <item quantity="one">%d Tag</item>
         <item quantity="other">%d Tage</item>
     </plurals>
-    <plurals name="days_left">
-        <item quantity="one">noch %1$d Tag</item>
-        <item quantity="other">noch %1$d Tage</item>
-    </plurals>
     <string name="onboarding_returning_title">Du nutzt Cipher schon?</string>
     <string name="onboarding_restore_backup_short">Wiederherstellen</string>
     <string name="backup_password_dialog_title">Dein Backup-Passwort</string>
@@ -724,8 +686,6 @@
     <string name="whats_new_v670_splits_desc">Übersichtlichere Karten und Eingabe, plus Kategorie, Konto und Notiz für geteilte Ausgaben.</string>
     <string name="whats_new_v670_fixes_title">Feinschliff &amp; Fixes</string>
     <string name="whats_new_v670_fixes_desc">Filter-Kategorien sind kompakter und das Rückgängigmachen einer Löschung sendet keine doppelte Benachrichtigung mehr.</string>
-    <string name="whats_new_v661_backup_title">Auto-Backup-Erinnerung</string>
-    <string name="whats_new_v661_backup_desc">Nach dem Wiederherstellen eines Backups fragt Cipher jetzt, ob Sie das automatische Backup wieder einschalten möchten.</string>
     <string name="whats_new_v661_fixes_title">Fehlerbehebungen</string>
     <string name="whats_new_v661_fixes_desc">Das Dashboard wechselt bei einem Monatswechsel jetzt automatisch in den neuen Monat.</string>
     <string name="whats_new_v661_polish_title">Sprache &amp; Leistung</string>

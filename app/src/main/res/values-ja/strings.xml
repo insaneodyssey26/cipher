@@ -54,7 +54,6 @@
     <string name="period_custom">カスタム</string>
 
     <string name="overview">概要</string>
-    <string name="no_spending_recorded">支出の記録がありません</string>
     <string name="no_spending_desc">この期間の取引がここに表示されます。</string>
     <string name="no_spend_streak">無支出日数</string>
     <string name="daily_average">1日平均</string>
@@ -63,11 +62,6 @@
     <string name="on_track">順調</string>
     <string name="over_budget">予算超過</string>
     <string name="used">使用済み</string>
-    <string name="fixed">固定</string>
-    <string name="dynamic">変動</string>
-    <string name="remaining">残り</string>
-    <string name="exceeded">超過</string>
-    <string name="spent_of">%2$s 中 %1$s を支出</string>
     <string name="safe_daily_spend">1日の目安支出</string>
     <string name="cash_flow_trend">キャッシュフロートレンド</string>
     <string name="not_enough_data_trend">トレンドを表示する十分なデータがありません。\n取引を記録しましょう！</string>
@@ -93,7 +87,6 @@
     <string name="cat_general">一般</string>
 
     <string name="filter_title">取引を絞り込む</string>
-    <string name="filter_subtitle">取引タイプ、カテゴリー、金額で絞り込み</string>
     <string name="tx_type">取引タイプ</string>
     <string name="categories_header">カテゴリー</string>
     <string name="amount_range">金額範囲</string>
@@ -154,14 +147,7 @@
     <string name="net_surplus">純黒字</string>
     <string name="net_deficit">純赤字</string>
     <string name="active_suffix">有効</string>
-    <string name="set_category_budget">カテゴリー予算を設定</string>
     <string name="set_spending_limit_for">%1$s の支出限度額を設定</string>
-    <string name="percent_of_expenses">総支出の %1$s%%</string>
-    <string name="avg_spend_header">平均支出</string>
-    <string name="count_header">件数</string>
-    <string name="largest_header">最大支出</string>
-    <string name="top_merchants">主な加盟店</string>
-    <string name="transactions_header">取引一覧</string>
     <string name="limit_suffix">限度額</string>
     <string name="monthly_limit_label">月間限度額 (%1$s)</string>
     <string name="action_remove_limit">限度額を解除</string>
@@ -195,8 +181,6 @@
     <string name="notify_budget_desc" formatted="false">予算の50%、90%、100%到達時に警告</string>
     <string name="notify_daily_title">毎日の支出まとめ</string>
     <string name="notify_daily_desc">本日の総支出を夕方に通知</string>
-    <string name="notify_monthly_title">月間レポート</string>
-    <string name="notify_monthly_desc">毎月1日に支出のまとめとインサイトを通知</string>
     <string name="notify_subs_title">サブスクリプション通知</string>
     <string name="notify_subs_desc">更新期限と自動記録のアラート</string>
     <string name="notify_uncategorized_title">未分類のリマインダー</string>
@@ -330,7 +314,6 @@
     <string name="onboarding_perm_notif_desc">電子マネーや決済アプリの通知から取引を記録します。</string>
     <string name="onboarding_perm_alerts_title">支出・予算アラート</string>
     <string name="onboarding_perm_alerts_desc">毎日の支出まとめや予算オーバーの警告をお知らせします。</string>
-    <string name="onboarding_status_active">有効</string>
     <string name="onboarding_take_tour">機能ツアーを見る</string>
     <string name="onboarding_theme_mode_system">システム</string>
     <string name="onboarding_theme_mode_light">ライト</string>
@@ -400,29 +383,18 @@
     <string name="action_undo">元に戻す</string>
 
     <string name="monthly_spending_target">月間支出目標</string>
-    <string name="budget_empty_desc">予算上限を設定して毎日の安全支出ペースを把握し、月間目標を達成しましょう。</string>
-    <string name="set_budget_target">予算目標を設定</string>
     <string name="set_baseline_budget_subtitle">基本予算と調整ルールを設定します</string>
-    <string name="monthly_base_limit_label">月間基本上限 (%1$s)</string>
-    <string name="monthly_base_limit_placeholder">例: 40,000</string>
     <string name="budget_behavior_header">予算の動作</string>
     <string name="fixed_limit_title">固定上限</string>
     <string name="fixed_limit_desc">厳格な月間上限。収入は加算されません。</string>
     <string name="dynamic_budget_title">変動予算</string>
     <string name="dynamic_budget_desc">得られた収入によって月間上限が自動的に拡大します。</string>
-    <string name="total_monthly_budget">月間総予算</string>
-    <string name="fixed_monthly_limit">固定月間上限</string>
-    <string name="dynamic_budget_income_desc">基本 %1$s + 今月の収入 %2$s。</string>
-    <string name="dynamic_budget_no_income_desc">基本 %1$s。収入があると自動的に支出上限が拡大します。</string>
-    <string name="fixed_budget_limit_desc">%1$s の厳格な上限。収入があってもこの上限は増えません。</string>
     <string name="save_target">目標を保存</string>
     <string name="action_clear_input">クリア</string>
-    <string name="dynamic_budget_badge_desc">基本 %1$s + 収入から %2$s</string>
     <string name="action_remove_budget">予算を削除</string>
     <string name="adjust_balance_title">残高を調整</string>
     <string name="adjust_balance_subtitle">実際の銀行口座や現金の残高に合わせて更新します。Cipherが調整記録を自動作成します。</string>
     <string name="adjust_balance_current">現在の残高</string>
-    <string name="adjust_balance_new_label">新しい実際の残高</string>
     <string name="adjust_balance_income_added">+%1$s (収入として記録されます)</string>
     <string name="adjust_balance_expense_logged">-%1$s (支出として記録されます)</string>
     <string name="adjust_balance_no_change">残高が一致しています (調整不要)</string>
@@ -447,9 +419,7 @@
     <string name="custom_category_new">+ 新規カテゴリー</string>
     <string name="custom_category_badge">カスタム</string>
 
-    <string name="pro_title">Cipher Pro</string>
     <string name="pro_subtitle">究極のオフライン財務保管庫をアンロック</string>
-    <string name="pro_badge_lifetime">生涯アクセス</string>
     <string name="pro_btn_upgrade">Pro にアップグレード</string>
     <string name="pro_perk_unlimited_accounts_title">無制限の口座・カード管理</string>
     <string name="pro_perk_unlimited_accounts_desc">銀行口座、クレジットカード、電子マネーを無制限に追跡。</string>
@@ -517,7 +487,6 @@
 
     <string name="account_create_title">口座を作成</string>
     <string name="account_edit_title">口座を編集</string>
-    <string name="account_form_subtitle">カードテーマ、残高、詳細をカスタマイズ</string>
     <string name="account_starting_balance_label">開始残高</string>
     <string name="account_outstanding_balance_label">利用残高 / 開始残高</string>
     <string name="account_starting_balance_desc">取引記録開始前の初期残高</string>
@@ -601,7 +570,6 @@
     <string name="transfer_subtitle">口座間で資金をスムーズに移動します</string>
     <string name="transfer_from">振替元口座</string>
     <string name="transfer_to">振替先口座</string>
-    <string name="transfer_amount_label">振替金額</string>
     <string name="transfer_action_btn">振替を実行</string>
     <string name="transfer_note_label">メモ / 説明（任意）</string>
     <string name="transfer_note_placeholder">例: クレジットカード引き落とし、今月の積立</string>
@@ -625,7 +593,6 @@
     <string name="notify_action_switch_account">口座を変更</string>
     <string name="notify_action_discard">破棄</string>
     <string name="notify_action_keep">保持</string>
-    <string name="notify_action_save_anyway">保存する</string>
     <string name="notify_title_review_transaction">取引を確認</string>
     <string name="notify_title_duplicate_transaction">重複した取引をスキップしました</string>
     <string name="notify_desc_duplicate_transaction">%2$sでの%1$sは最近の取引と一致しました。</string>
@@ -647,7 +614,6 @@
     <string name="pro_gate_accent_colors_title">Proテーマカラー</string>
     <string name="pro_gate_accent_colors_desc">Cipher Proですべての18種類の鮮やかなPantoneおよびデザイナーアクセントテーマをアンロック。</string>
 
-    <string name="custom_date_title">カスタム日付</string>
     <string name="onboarding_capture_tour_badge">100% プライベート＆端末内処理</string>
     <string name="onboarding_capture_tour_step">自動トラッキング</string>
     <string name="onboarding_capture_tour_subtitle">銀行や決済アプリで支払うと、Cipherが端末内で瞬時に安全に記録します。</string>
@@ -691,9 +657,6 @@
     <plurals name="no_spend_streak_days">
         <item quantity="other">%d日</item>
     </plurals>
-    <plurals name="days_left">
-        <item quantity="other">残り %1$d 日</item>
-    </plurals>
     <string name="onboarding_returning_title">すでにCipherをお使いですか？</string>
     <string name="onboarding_restore_backup_short">バックアップから復元</string>
     <string name="backup_password_dialog_title">バックアップのパスワード</string>
@@ -722,8 +685,6 @@
     <string name="whats_new_v670_splits_desc">カードとシートがすっきりし、カテゴリ・口座の選択やメモの追加ができるようになりました。</string>
     <string name="whats_new_v670_fixes_title">改善と修正</string>
     <string name="whats_new_v670_fixes_desc">フィルターのカテゴリがコンパクトになり、削除を取り消した際に重複通知が出なくなりました。</string>
-    <string name="whats_new_v661_backup_title">自動バックアップのリマインダー</string>
-    <string name="whats_new_v661_backup_desc">バックアップを復元した後、自動バックアップを再度有効にするかどうかを確認するようになりました。</string>
     <string name="whats_new_v661_fixes_title">修正</string>
     <string name="whats_new_v661_fixes_desc">月が変わると、ダッシュボードが自動的に新しい月に切り替わるようになりました。</string>
     <string name="whats_new_v661_polish_title">言語とパフォーマンス</string>

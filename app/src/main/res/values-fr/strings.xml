@@ -54,7 +54,6 @@
     <string name="period_custom">Personnalisé</string>
 
     <string name="overview">Aperçu</string>
-    <string name="no_spending_recorded">Aucune dépense enregistrée</string>
     <string name="no_spending_desc">Les transactions de cette période apparaîtront ici.</string>
     <string name="no_spend_streak">Série sans dépense</string>
     <string name="daily_average">Moyenne quotidienne</string>
@@ -63,11 +62,6 @@
     <string name="on_track">En bonne voie</string>
     <string name="over_budget">Budget dépassé</string>
     <string name="used">Utilisé</string>
-    <string name="fixed">Fixe</string>
-    <string name="dynamic">Dynamique</string>
-    <string name="remaining">restant</string>
-    <string name="exceeded">dépassé</string>
-    <string name="spent_of">%1$s dépensé sur %2$s</string>
     <string name="safe_daily_spend">Dépense quotidienne sûre</string>
     <string name="cash_flow_trend">Tendance du flux</string>
     <string name="not_enough_data_trend">Données insuffisantes pour dégager une tendance.\nContinuez à enregistrer vos dépenses !</string>
@@ -93,7 +87,6 @@
     <string name="cat_general">Général</string>
 
     <string name="filter_title">Filtrer les transactions</string>
-    <string name="filter_subtitle">Filtrer par type, catégories et montant</string>
     <string name="tx_type">Type de transaction</string>
     <string name="categories_header">Catégories</string>
     <string name="amount_range">Fourchette de montant</string>
@@ -154,14 +147,7 @@
     <string name="net_surplus">Surplus Net</string>
     <string name="net_deficit">Déficit Net</string>
     <string name="active_suffix">Actif</string>
-    <string name="set_category_budget">Définir le budget de la catégorie</string>
     <string name="set_spending_limit_for">Définir une limite pour %1$s</string>
-    <string name="percent_of_expenses">%1$s%% des dépenses totales</string>
-    <string name="avg_spend_header">MOYENNE</string>
-    <string name="count_header">NOMBRE</string>
-    <string name="largest_header">MAXIMUM</string>
-    <string name="top_merchants">PRINCIPAUX COMMERÇANTS</string>
-    <string name="transactions_header">TRANSACTIONS</string>
     <string name="limit_suffix">Limite</string>
     <string name="monthly_limit_label">Limite mensuelle (%1$s)</string>
     <string name="action_remove_limit">Supprimer la limite</string>
@@ -195,8 +181,6 @@
     <string name="notify_budget_desc" formatted="false">Avertissements à 50%, 90% ou 100% du budget</string>
     <string name="notify_daily_title">Résumé quotidien des dépenses</string>
     <string name="notify_daily_desc">Récapitulatif du soir des dépenses du jour</string>
-    <string name="notify_monthly_title">Bilan mensuel</string>
-    <string name="notify_monthly_desc">Récapitulatif des dépenses le 1er de chaque mois</string>
     <string name="notify_subs_title">Rappels d\'abonnements</string>
     <string name="notify_subs_desc">Échéances de renouvellement et alertes automatiques</string>
     <string name="notify_uncategorized_title">Rappels de non-catégorisés</string>
@@ -326,7 +310,6 @@
     <string name="onboarding_perm_notif_desc">Capture les transactions depuis vos applications de portefeuille et de paiement.</string>
     <string name="onboarding_perm_alerts_title">Alertes de Dépenses &amp; Budget</string>
     <string name="onboarding_perm_alerts_desc">Envoie des récapitulatifs quotidiens et des alertes de dépassement de budget.</string>
-    <string name="onboarding_status_active">ACTIF</string>
     <string name="onboarding_take_tour">Découvrir les Fonctionnalités</string>
     <string name="onboarding_theme_mode_system">Système</string>
     <string name="onboarding_theme_mode_light">Clair</string>
@@ -396,29 +379,18 @@
     <string name="action_undo">ANNULER</string>
 
     <string name="monthly_spending_target">Objectif de dépenses mensuel</string>
-    <string name="budget_empty_desc">Définissez une limite budgétaire pour suivre votre rythme de dépenses quotidiennes et respecter vos objectifs mensuels.</string>
-    <string name="set_budget_target">Définir l\'objectif budgétaire</string>
     <string name="set_baseline_budget_subtitle">Définissez votre budget de base et vos règles d\'ajustement</string>
-    <string name="monthly_base_limit_label">Limite de base mensuelle (%1$s)</string>
-    <string name="monthly_base_limit_placeholder">ex. 40 000</string>
     <string name="budget_behavior_header">COMPORTEMENT DU BUDGET</string>
     <string name="fixed_limit_title">Limite fixe</string>
     <string name="fixed_limit_desc">Plafond mensuel strict. Les revenus ne sont pas ajoutés.</string>
     <string name="dynamic_budget_title">Budget dynamique</string>
     <string name="dynamic_budget_desc">Les revenus reçus augmentent votre limite mensuelle.</string>
-    <string name="total_monthly_budget">Budget mensuel total</string>
-    <string name="fixed_monthly_limit">Limite mensuelle fixe</string>
-    <string name="dynamic_budget_income_desc">Base %1$s + %2$s reçus ce mois-ci.</string>
-    <string name="dynamic_budget_no_income_desc">Base %1$s. Tout revenu perçu augmentera automatiquement votre limite de dépenses.</string>
-    <string name="fixed_budget_limit_desc">Plafond strict de %1$s. L\'argent reçu n\'augmente pas cette limite.</string>
     <string name="save_target">Enregistrer l\'objectif</string>
     <string name="action_clear_input">Effacer</string>
-    <string name="dynamic_budget_badge_desc">Base %1$s + %2$s de revenus</string>
     <string name="action_remove_budget">Supprimer le budget</string>
     <string name="adjust_balance_title">Ajuster le solde</string>
     <string name="adjust_balance_subtitle">Mettez à jour votre solde pour qu\'il corresponde à votre solde bancaire ou espèces réel. Cipher enregistrera une écriture d\'ajustement propre.</string>
     <string name="adjust_balance_current">Solde actuel</string>
-    <string name="adjust_balance_new_label">Nouveau solde réel</string>
     <string name="adjust_balance_income_added">+%1$s (Sera enregistré comme revenu)</string>
     <string name="adjust_balance_expense_logged">-%1$s (Sera enregistré comme dépense)</string>
     <string name="adjust_balance_no_change">Les soldes correspondent (aucun ajustement requis)</string>
@@ -442,9 +414,7 @@
     <string name="custom_category_error_exists">Une catégorie avec ce nom existe déjà</string>
     <string name="custom_category_badge">Personnalisée</string>
 
-    <string name="pro_title">Cipher Pro</string>
     <string name="pro_subtitle">Déverrouillez le coffre financier hors ligne ultime</string>
-    <string name="pro_badge_lifetime">ACCÈS À VIE</string>
     <string name="pro_btn_upgrade">Passer à Pro</string>
     <string name="pro_perk_unlimited_accounts_title">Comptes et cartes illimités</string>
     <string name="pro_perk_unlimited_accounts_desc">Suivez des comptes bancaires, cartes de crédit et portefeuilles illimités.</string>
@@ -492,7 +462,7 @@
     <string name="pro_subscription_manage">Gérer ou résilier l\'abonnement</string>
     <string name="pro_migration_badge">Action requise</string>
     <string name="pro_migration_title">Migration vers Google Play</string>
-    <string name="pro_migration_desc_lifetime">J\'ai migré la facturation de Cipher Pro directement sur Google Play. J\'ai envoyé un pass à vie 100% gratuit à l\'adresse e-mail de votre achat. Veuillez vérifier votre boîte de réception ou vos spams. Si vous ne le trouvez pas, écrivez-moi directement.</string>
+    <string name="pro_migration_desc_lifetime" formatted="false">J\'ai migré la facturation de Cipher Pro directement sur Google Play. J\'ai envoyé un pass à vie 100% gratuit à l\'adresse e-mail de votre achat. Veuillez vérifier votre boîte de réception ou vos spams. Si vous ne le trouvez pas, écrivez-moi directement.</string>
     <string name="pro_migration_desc_subscription">J\'ai migré la facturation de Cipher Pro sur Google Play. J\'ai résilié votre abonnement Dodo pour éviter tout prélèvement, et je vous ai envoyé un pass gratuit. Veuillez vérifier vos e-mails ou me contacter.</string>
     <string name="pro_migration_action_redeem">Utiliser sur Google Play</string>
     <string name="pro_migration_action_contact">Contacter le développeur</string>
@@ -512,7 +482,6 @@
 
     <string name="account_create_title">Créer un compte</string>
     <string name="account_edit_title">Modifier le compte</string>
-    <string name="account_form_subtitle">Personnalisez le thème, le solde et les détails</string>
     <string name="account_starting_balance_label">SOLDE INITIAL</string>
     <string name="account_outstanding_balance_label">SOLDE DÛ / INITIAL</string>
     <string name="account_starting_balance_desc">Solde de départ avant les transactions enregistrées</string>
@@ -596,7 +565,6 @@
     <string name="transfer_subtitle">Transférez de l\'argent entre vos comptes facilement</string>
     <string name="transfer_from">COMPTE D\'ORIGINE</string>
     <string name="transfer_to">COMPTE DESTINATAIRE</string>
-    <string name="transfer_amount_label">MONTANT DU TRANSFERT</string>
     <string name="transfer_action_btn">Confirmer le transfert</string>
     <string name="transfer_note_label">NOTE / DESCRIPTION (FACULTATIF)</string>
     <string name="transfer_note_placeholder">ex. Paiement carte de crédit, Épargne mensuelle</string>
@@ -620,7 +588,6 @@
     <string name="notify_action_switch_account">Changer de compte</string>
     <string name="notify_action_discard">Ignorer</string>
     <string name="notify_action_keep">Conserver</string>
-    <string name="notify_action_save_anyway">Enregistrer quand même</string>
     <string name="notify_title_review_transaction">Vérifier la transaction</string>
     <string name="notify_title_duplicate_transaction">Transaction en double ignorée</string>
     <string name="notify_desc_duplicate_transaction">%1$s chez %2$s correspond à une transaction récente.</string>
@@ -643,7 +610,6 @@
     <string name="pro_gate_accent_colors_desc">Débloquez les 18 thèmes d\'accentuation Pantone et designer avec Cipher Pro.</string>
 
     <string name="custom_category_new">+ Nouvelle catégorie</string>
-    <string name="custom_date_title">Date personnalisée</string>
     <string name="onboarding_capture_tour_badge">100 % privé &amp; sur votre appareil</string>
     <string name="onboarding_capture_tour_step">SUIVI AUTOMATIQUE</string>
     <string name="onboarding_capture_tour_subtitle">Chaque fois que vous payez avec une banque ou une application, Cipher l\'enregistre instantanément — 100 % privé sur votre téléphone.</string>
@@ -689,11 +655,6 @@
         <item quantity="many">%d de jours</item>
         <item quantity="other">%d jours</item>
     </plurals>
-    <plurals name="days_left">
-        <item quantity="one">%1$d jour restant</item>
-        <item quantity="many">%1$d de jours restants</item>
-        <item quantity="other">%1$d jours restants</item>
-    </plurals>
     <string name="onboarding_returning_title">Vous utilisez déjà Cipher ?</string>
     <string name="onboarding_restore_backup_short">Restaurer</string>
     <string name="backup_password_dialog_title">Votre mot de passe de sauvegarde</string>
@@ -722,8 +683,6 @@
     <string name="whats_new_v670_splits_desc">Cartes et feuille plus épurées, avec choix de catégorie, de compte et ajout de note.</string>
     <string name="whats_new_v670_fixes_title">Finitions et correctifs</string>
     <string name="whats_new_v670_fixes_desc">Les catégories du filtre sont plus compactes et l\'annulation d\'une suppression n\'envoie plus de notification en double.</string>
-    <string name="whats_new_v661_backup_title">Rappel de sauvegarde automatique</string>
-    <string name="whats_new_v661_backup_desc">Après avoir restauré une sauvegarde, Cipher vous demande maintenant si vous souhaitez réactiver la sauvegarde automatique.</string>
     <string name="whats_new_v661_fixes_title">Corrections</string>
     <string name="whats_new_v661_fixes_desc">Le tableau de bord passe désormais automatiquement au nouveau mois lors du changement de mois.</string>
     <string name="whats_new_v661_polish_title">Langue et performances</string>
