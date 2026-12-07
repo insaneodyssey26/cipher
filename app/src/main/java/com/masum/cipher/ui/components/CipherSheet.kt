@@ -42,6 +42,7 @@ fun CipherSheet(
     containerColor: Color = Color.Unspecified,
     tint: Color = Color.Unspecified,
     tintAlpha: Float = 0.22f,
+    disableImeFocus: Boolean = true,
     contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.modalWindowInsets },
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -58,6 +59,14 @@ fun CipherSheet(
         contentWindowInsets = contentWindowInsets,
         dragHandle = null
     ) {
+        if (disableImeFocus) {
+            val dialogView = androidx.compose.ui.platform.LocalView.current
+            androidx.compose.runtime.SideEffect {
+                (dialogView.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.addFlags(
+                    android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM
+                )
+            }
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
