@@ -56,28 +56,45 @@ class AutoBackupWorker(
                 return Result.failure()
             }
             
-            val dateFormat = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.getDefault())
+            val dateFormat = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US)
             val filename = "Cipher_AutoBackup_${dateFormat.format(Date())}.cipher"
-            
+
             val newFile = documentFile.createFile("application/octet-stream", filename)
                 ?: return Result.failure()
-                
-            val outputStream = applicationContext.contentResolver.openOutputStream(newFile.uri)
-                ?: return Result.failure()
-                
-            val result = backupRepository.exportData(outputStream, plainPassword.toCharArray())
-            
+
+            val outputStream = try {
+                applicationContext.contentResolver.openOutputStream(newFile.uri)
+            } catch (e: Exception) {
+                newFile.delete()
+                throw e
+            }
+            if (outputStream == null) {
+                newFile.delete()
+                return Result.failure()
+            }
+
+            val result = try {
+                backupRepository.exportData(outputStream, plainPassword.toCharArray())
+            } catch (e: CancellationException) {
+                newFile.delete()
+                throw e
+            } catch (e: Exception) {
+                newFile.delete()
+                throw e
+            }
+
             if (result.isSuccess) {
                 val files = documentFile.listFiles()
                     .filter { it.name?.startsWith("Cipher_AutoBackup_") == true && it.name?.endsWith(".cipher") == true }
                     .sortedByDescending { it.lastModified() }
-                    
+
                 if (files.size > 5) {
                     files.drop(5).forEach { it.delete() }
                 }
-                
+
                 Result.success()
             } else {
+                newFile.delete()
                 Result.retry()
             }
         } catch (e: CancellationException) {
