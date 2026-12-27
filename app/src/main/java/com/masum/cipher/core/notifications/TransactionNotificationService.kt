@@ -42,12 +42,20 @@ class TransactionNotificationService : NotificationListenerService() {
     @Volatile
     private var cachedCurrencyCode: String = "INR"
 
+    private var receiverRegistered = false
+
     override fun onCreate() {
         super.onCreate()
         val filter = android.content.IntentFilter(android.content.Intent.ACTION_PACKAGE_ADDED).apply {
             addDataScheme("package")
         }
-        registerReceiver(packageInstallReceiver, filter)
+        androidx.core.content.ContextCompat.registerReceiver(
+            this,
+            packageInstallReceiver,
+            filter,
+            androidx.core.content.ContextCompat.RECEIVER_EXPORTED
+        )
+        receiverRegistered = true
         serviceScope.launch {
             userPreferences.settingsFlow.collect { settings ->
                 cachedTrackedApps = settings.trackedApps
@@ -116,7 +124,13 @@ class TransactionNotificationService : NotificationListenerService() {
 
     override fun onDestroy() {
         super.onDestroy()
-        unregisterReceiver(packageInstallReceiver)
+        if (receiverRegistered) {
+            try {
+                unregisterReceiver(packageInstallReceiver)
+            } catch (_: IllegalArgumentException) {
+            }
+            receiverRegistered = false
+        }
         serviceJob.cancel()
     }
 }

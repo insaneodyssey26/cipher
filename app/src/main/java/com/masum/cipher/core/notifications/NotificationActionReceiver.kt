@@ -45,124 +45,152 @@ class NotificationActionReceiver : BroadcastReceiver() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onReceive(context: Context, intent: Intent) {
-        handleAction(context, intent)
+        val pendingResult = goAsync()
+        handleAction(context, intent, pendingResult)
     }
 
-    internal fun handleAction(context: Context, intent: Intent) {
+    internal fun handleAction(
+        context: Context,
+        intent: Intent,
+        pendingResult: PendingResult? = null
+    ) {
         if (intent.action == ACTION_ADD_NOTE) {
             val transactionId = intent.getLongExtra(EXTRA_TRANSACTION_ID, -1L)
-            if (transactionId == -1L) return
+            if (transactionId == -1L) {
+                pendingResult?.finish()
+                return
+            }
 
             val remoteInput = RemoteInput.getResultsFromIntent(intent)
             val noteText = remoteInput?.getCharSequence(KEY_TEXT_REPLY)?.toString()
 
             if (!noteText.isNullOrBlank()) {
                 scope.launch {
-                    val transaction = transactionRepository.getTransactionById(transactionId)
-                    if (transaction != null) {
-                        transactionRepository.updateTransaction(transaction.copy(note = noteText))
+                    try {
+                        val transaction = transactionRepository.getTransactionById(transactionId)
+                        if (transaction != null) {
+                            transactionRepository.updateTransaction(transaction.copy(note = noteText))
 
-                        val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, transactionId.toInt())
-                        val builder = NotificationCompat.Builder(context, LocalNotificationManager.CHANNEL_TRANSACTIONS)
-                            .setSmallIcon(R.drawable.ic_notification)
-                            .setColor("#4F46E5".toColorInt())
-                            .setContentTitle(context.getString(R.string.tx_details_title))
-                            .setContentText(context.getString(R.string.action_done) + ": " + noteText)
-                            .setAutoCancel(true)
+                            val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, transactionId.toInt())
+                            val builder = NotificationCompat.Builder(context, LocalNotificationManager.CHANNEL_TRANSACTIONS)
+                                .setSmallIcon(R.drawable.ic_notification)
+                                .setColor("#4F46E5".toColorInt())
+                                .setContentTitle(context.getString(R.string.tx_details_title))
+                                .setContentText(context.getString(R.string.action_done) + ": " + noteText)
+                                .setAutoCancel(true)
 
-                        if (androidx.core.app.ActivityCompat.checkSelfPermission(
-                                context,
-                                android.Manifest.permission.POST_NOTIFICATIONS
-                            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                        ) {
-                            with(NotificationManagerCompat.from(context)) {
-                                notify(notificationId, builder.build())
+                            if (androidx.core.app.ActivityCompat.checkSelfPermission(
+                                    context,
+                                    android.Manifest.permission.POST_NOTIFICATIONS
+                                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                            ) {
+                                with(NotificationManagerCompat.from(context)) {
+                                    notify(notificationId, builder.build())
+                                }
                             }
                         }
+                    } finally {
+                        pendingResult?.finish()
                     }
                 }
+            } else {
+                pendingResult?.finish()
             }
         } else if (intent.action == ACTION_SWITCH_ACCOUNT) {
             val transactionId = intent.getLongExtra(EXTRA_TRANSACTION_ID, -1L)
-            if (transactionId == -1L) return
+            if (transactionId == -1L) {
+                pendingResult?.finish()
+                return
+            }
 
             val directAccountId = intent.getLongExtra(EXTRA_SELECTED_ACCOUNT_ID, -1L)
             val remoteInput = RemoteInput.getResultsFromIntent(intent)
             val selectedChoice = remoteInput?.getCharSequence(KEY_ACCOUNT_CHOICE)?.toString()
 
             scope.launch {
-                val accountsList = try {
-                    accountRepository.getAllAccountsFlow().first()
-                } catch (_: Exception) {
-                    emptyList()
-                }
-
-                val isPro = try {
-                    userPreferences.settingsFlow.first().isPro
-                } catch (_: Exception) {
-                    false
-                }
-                val activeAccounts = if (isPro || accountsList.size <= 2) {
-                    accountsList
-                } else {
-                    val defaultAcc = accountsList.firstOrNull { it.isDefault } ?: accountsList.first()
-                    val secondAcc = accountsList.firstOrNull { it.id != defaultAcc.id }
-                    listOfNotNull(defaultAcc, secondAcc)
-                }
-
-                val targetAccount = if (directAccountId > 0) {
-                    activeAccounts.find { it.id == directAccountId }
-                } else if (!selectedChoice.isNullOrBlank()) {
-                    activeAccounts.find { acc ->
-                        val label = buildAccountLabel(acc)
-                        label == selectedChoice || acc.name.equals(selectedChoice, ignoreCase = true)
+                try {
+                    val accountsList = try {
+                        accountRepository.getAllAccountsFlow().first()
+                    } catch (_: Exception) {
+                        emptyList()
                     }
-                } else {
-                    null
-                }
 
-                if (targetAccount != null) {
-                    val transaction = transactionRepository.getTransactionById(transactionId)
-                    if (transaction != null) {
-                        transactionRepository.updateTransaction(transaction.copy(accountId = targetAccount.id))
+                    val isPro = try {
+                        userPreferences.settingsFlow.first().isPro
+                    } catch (_: Exception) {
+                        false
+                    }
+                    val activeAccounts = if (isPro || accountsList.size <= 2) {
+                        accountsList
+                    } else {
+                        val defaultAcc = accountsList.firstOrNull { it.isDefault } ?: accountsList.first()
+                        val secondAcc = accountsList.firstOrNull { it.id != defaultAcc.id }
+                        listOfNotNull(defaultAcc, secondAcc)
+                    }
 
-                        val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, transactionId.toInt())
-                        val builder = NotificationCompat.Builder(context, LocalNotificationManager.CHANNEL_TRANSACTIONS)
-                            .setSmallIcon(R.drawable.ic_notification)
-                            .setColor("#4F46E5".toColorInt())
-                            .setContentTitle(context.getString(R.string.notify_account_updated_title))
-                            .setContentText(context.getString(R.string.notify_account_updated_desc, targetAccount.name))
-                            .setAutoCancel(true)
+                    val targetAccount = if (directAccountId > 0) {
+                        activeAccounts.find { it.id == directAccountId }
+                    } else if (!selectedChoice.isNullOrBlank()) {
+                        activeAccounts.find { acc ->
+                            val label = buildAccountLabel(acc)
+                            label == selectedChoice || acc.name.equals(selectedChoice, ignoreCase = true)
+                        }
+                    } else {
+                        null
+                    }
 
-                        if (androidx.core.app.ActivityCompat.checkSelfPermission(
-                                context,
-                                android.Manifest.permission.POST_NOTIFICATIONS
-                            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                        ) {
-                            with(NotificationManagerCompat.from(context)) {
-                                notify(notificationId, builder.build())
+                    if (targetAccount != null) {
+                        val transaction = transactionRepository.getTransactionById(transactionId)
+                        if (transaction != null) {
+                            transactionRepository.updateTransaction(transaction.copy(accountId = targetAccount.id))
+
+                            val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, transactionId.toInt())
+                            val builder = NotificationCompat.Builder(context, LocalNotificationManager.CHANNEL_TRANSACTIONS)
+                                .setSmallIcon(R.drawable.ic_notification)
+                                .setColor("#4F46E5".toColorInt())
+                                .setContentTitle(context.getString(R.string.notify_account_updated_title))
+                                .setContentText(context.getString(R.string.notify_account_updated_desc, targetAccount.name))
+                                .setAutoCancel(true)
+
+                            if (androidx.core.app.ActivityCompat.checkSelfPermission(
+                                    context,
+                                    android.Manifest.permission.POST_NOTIFICATIONS
+                                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                            ) {
+                                with(NotificationManagerCompat.from(context)) {
+                                    notify(notificationId, builder.build())
+                                }
                             }
                         }
                     }
+                } finally {
+                    pendingResult?.finish()
                 }
             }
         } else if (intent.action == ACTION_APPROVE_SUBSCRIPTION || intent.action == ACTION_SKIP_SUBSCRIPTION) {
             val subId = intent.getLongExtra(EXTRA_SUBSCRIPTION_ID, -1L)
             val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
-            if (subId == -1L) return
+            if (subId == -1L) {
+                pendingResult?.finish()
+                return
+            }
 
             scope.launch {
-                val subscription = subscriptionDao.getById(subId)
-                if (subscription != null) {
-                    if (intent.action == ACTION_APPROVE_SUBSCRIPTION) {
-                        approveSubscriptionUseCase(subscription)
-                    } else {
-                        skipSubscriptionUseCase(subscription)
-                    }
+                try {
+                    val subscription = subscriptionDao.getById(subId)
+                    if (subscription != null) {
+                        if (intent.action == ACTION_APPROVE_SUBSCRIPTION) {
+                            approveSubscriptionUseCase(subscription)
+                        } else {
+                            skipSubscriptionUseCase(subscription)
+                        }
 
-                    if (notificationId != -1) {
-                        NotificationManagerCompat.from(context).cancel(notificationId)
+                        if (notificationId != -1) {
+                            NotificationManagerCompat.from(context).cancel(notificationId)
+                        }
                     }
+                } finally {
+                    pendingResult?.finish()
                 }
             }
         } else if (intent.action == ACTION_DISCARD_TRANSACTION) {
@@ -170,20 +198,27 @@ class NotificationActionReceiver : BroadcastReceiver() {
             val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
             if (transactionId != -1L) {
                 scope.launch {
-                    val tx = transactionRepository.getTransactionById(transactionId)
-                    if (tx != null) {
-                        transactionRepository.deleteTransaction(tx)
-                    }
-                    if (notificationId != -1) {
-                        NotificationManagerCompat.from(context).cancel(notificationId)
+                    try {
+                        val tx = transactionRepository.getTransactionById(transactionId)
+                        if (tx != null) {
+                            transactionRepository.deleteTransaction(tx)
+                        }
+                        if (notificationId != -1) {
+                            NotificationManagerCompat.from(context).cancel(notificationId)
+                        }
+                    } finally {
+                        pendingResult?.finish()
                     }
                 }
+            } else {
+                pendingResult?.finish()
             }
         } else if (intent.action == ACTION_KEEP_TRANSACTION) {
             val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
             if (notificationId != -1) {
                 NotificationManagerCompat.from(context).cancel(notificationId)
             }
+            pendingResult?.finish()
         } else if (intent.action == ACTION_SAVE_DUPLICATE_TRANSACTION) {
             val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
             val amount = intent.getDoubleExtra("amount", 0.0)
@@ -198,23 +233,27 @@ class NotificationActionReceiver : BroadcastReceiver() {
             val accountId = if (rawAccountId != -1L) rawAccountId else null
 
             scope.launch {
-                val tx = com.masum.cipher.core.data.local.entity.TransactionEntity(
-                    amount = amount,
-                    merchant = merchant,
-                    currency = currency,
-                    timestamp = timestamp,
-                    category = category.ifBlank { com.masum.cipher.core.domain.model.TransactionCategory.OTHERS.name },
-                    rawSms = rawSms,
-                    isIncome = isIncome,
-                    note = note,
-                    accountId = accountId
-                )
-                transactionRepository.insertTransaction(tx)
                 try {
-                    widgetSyncManager.syncWidget()
-                } catch (_: Exception) {}
-                if (notificationId != -1) {
-                    NotificationManagerCompat.from(context).cancel(notificationId)
+                    val tx = com.masum.cipher.core.data.local.entity.TransactionEntity(
+                        amount = amount,
+                        merchant = merchant,
+                        currency = currency,
+                        timestamp = timestamp,
+                        category = category.ifBlank { com.masum.cipher.core.domain.model.TransactionCategory.OTHERS.name },
+                        rawSms = rawSms,
+                        isIncome = isIncome,
+                        note = note,
+                        accountId = accountId
+                    )
+                    transactionRepository.insertTransaction(tx)
+                    try {
+                        widgetSyncManager.syncWidget()
+                    } catch (_: Exception) {}
+                    if (notificationId != -1) {
+                        NotificationManagerCompat.from(context).cancel(notificationId)
+                    }
+                } finally {
+                    pendingResult?.finish()
                 }
             }
         } else if (intent.action == ACTION_DISCARD_DUPLICATE_TRANSACTION) {
@@ -222,6 +261,9 @@ class NotificationActionReceiver : BroadcastReceiver() {
             if (notificationId != -1) {
                 NotificationManagerCompat.from(context).cancel(notificationId)
             }
+            pendingResult?.finish()
+        } else {
+            pendingResult?.finish()
         }
     }
 
