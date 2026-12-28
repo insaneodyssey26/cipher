@@ -3,13 +3,11 @@ package com.masum.cipher.core.security
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
+import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.security.SecureRandom
 import javax.inject.Inject
 import javax.inject.Singleton
-import androidx.core.content.edit
 
 class DatabaseKeyUnavailableException :
     IllegalStateException("The stored database key can no longer be decrypted")
@@ -26,24 +24,6 @@ class SecurityManager @Inject constructor(
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     }
     
-    private fun getLegacyEncryptedSharedPreferences(): SharedPreferences? {
-        return try {
-            val masterKey = MasterKey.Builder(context)
-                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                .build()
-                
-            EncryptedSharedPreferences.create(
-                context,
-                LEGACY_ENCRYPTED_PREFS_NAME,
-                masterKey,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-            )
-        } catch (_: Exception) {
-            null
-        }
-    }
-
     fun getDatabasePassphrase(): ByteArray = synchronized(passphraseLock) {
         val sharedPrefs = getStandardSharedPreferences()
         val encryptedPassphraseHex = sharedPrefs.getString(KEY_DB_PASSPHRASE_V2, null)
@@ -52,20 +32,6 @@ class SecurityManager @Inject constructor(
             val decryptedBase64 = keystoreManager.decrypt(encryptedPassphraseHex)
                 ?: throw DatabaseKeyUnavailableException()
             return@synchronized decodePassphrase(decryptedBase64)
-        }
-
-        val legacyPrefs = getLegacyEncryptedSharedPreferences()
-        val legacyPassphrase = legacyPrefs?.getString(LEGACY_KEY_DB_PASSPHRASE, null)
-
-        if (legacyPassphrase != null) {
-            val encryptedHex = keystoreManager.encrypt(legacyPassphrase)
-            sharedPrefs.edit {
-                putString(KEY_DB_PASSPHRASE_V2, encryptedHex)
-            }
-
-            legacyPrefs.edit { clear() }
-
-            return@synchronized decodePassphrase(legacyPassphrase)
         }
 
         generateAndSaveNewPassphrase(sharedPrefs)
@@ -112,8 +78,5 @@ class SecurityManager @Inject constructor(
     companion object {
         private const val PREFS_NAME = "cipher_spend_standard_prefs"
         private const val KEY_DB_PASSPHRASE_V2 = "db_passphrase_keystore_v2"
-        
-        private const val LEGACY_ENCRYPTED_PREFS_NAME = "cipher_spend_secure_prefs"
-        private const val LEGACY_KEY_DB_PASSPHRASE = "db_passphrase"
     }
 }
