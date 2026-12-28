@@ -3,9 +3,9 @@ package com.masum.cipher.core.data.local.dao
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Upsert
 import com.masum.cipher.core.data.local.entity.TransactionEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -39,13 +39,13 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE merchant LIKE '%' || :query || '%' OR category LIKE '%' || :query || '%' OR (note IS NOT NULL AND note LIKE '%' || :query || '%') OR CAST(amount AS TEXT) LIKE '%' || :query || '%' ORDER BY timestamp DESC")
     fun searchTransactions(query: String): Flow<List<TransactionEntity>>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertTransaction(transaction: TransactionEntity): Long
 
     @Update
     suspend fun updateTransaction(transaction: TransactionEntity): Int
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertTransactions(transactions: List<TransactionEntity>): List<Long>
 
     @Delete

@@ -12,10 +12,16 @@ object AppHaptics {
     var enabled: Boolean = true
 
     @Volatile
-    var view: android.view.View? = null
+    private var viewRef: java.lang.ref.WeakReference<android.view.View>? = null
+
+    var view: android.view.View?
+        get() = viewRef?.get()
+        set(value) {
+            viewRef = value?.let { java.lang.ref.WeakReference(it) }
+        }
 
     fun tick() {
-        view?.performVibrate(enabled)
+        viewRef?.get()?.performVibrate(enabled)
     }
 }
 
