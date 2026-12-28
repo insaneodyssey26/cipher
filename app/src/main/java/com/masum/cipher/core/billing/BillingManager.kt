@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import androidx.core.content.edit
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
@@ -153,9 +154,9 @@ class BillingManager @Inject constructor(
 
         _productDetailsMap.value = resultMap
 
-        getLifetimePriceLive()?.let { pricePrefs.edit().putString(KEY_CACHED_LIFETIME, it).apply() }
-        getMonthlyPriceLive()?.let { pricePrefs.edit().putString(KEY_CACHED_MONTHLY, it).apply() }
-        getYearlyPriceLive()?.let { pricePrefs.edit().putString(KEY_CACHED_YEARLY, it).apply() }
+        getLifetimePriceLive()?.let { pricePrefs.edit { putString(KEY_CACHED_LIFETIME, it) } }
+        getMonthlyPriceLive()?.let { pricePrefs.edit { putString(KEY_CACHED_MONTHLY, it) } }
+        getYearlyPriceLive()?.let { pricePrefs.edit { putString(KEY_CACHED_YEARLY, it) } }
     }
 
     private fun getLifetimePriceLive(): String? {
@@ -248,7 +249,7 @@ class BillingManager @Inject constructor(
                 }
                 return false
             }
-            pricePrefs.edit().putString(KEY_LAST_PENDING_PLAN, offer.basePlanId).apply()
+            pricePrefs.edit { putString(KEY_LAST_PENDING_PLAN, offer.basePlanId) }
             productDetailsParamsBuilder.setOfferToken(offerToken)
         }
 

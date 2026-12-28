@@ -184,4 +184,14 @@ class BackupCryptoTest {
             }
         }
     }
+
+    @Test
+    fun iterationCountJustAboveMaxIsRejected() {
+        try {
+            crypto.decrypt(v2FileWithIterations(BackupCrypto.MAX_KDF_ITERATIONS + 1), "any".toCharArray())
+            fail("expected BackupCryptoException")
+        } catch (e: BackupCryptoException) {
+            assertTrue(e.message!!.contains("corrupted", ignoreCase = true))
+        }
+    }
 }
