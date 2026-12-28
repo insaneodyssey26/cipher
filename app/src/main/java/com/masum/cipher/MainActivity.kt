@@ -194,10 +194,6 @@ class MainActivity : AppCompatActivity() {
         currentIntentFlow.value = intent
         
         notificationScheduler.scheduleDailyNotifications()
-        androidx.work.WorkManager.getInstance(applicationContext).apply {
-            cancelUniqueWork("CipherLicenseSyncWork")
-            cancelUniqueWork("CipherLicenseLaunchSync")
-        }
         appUpdateScheduler.schedulePeriodicUpdateCheck()
         UpdateManager.checkForUpdates(this) {
             updateReady.value = true
