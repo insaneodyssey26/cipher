@@ -1,5 +1,20 @@
 # Release Notes
 
+## [6.7.1]
+
+### Fixed
+- **Notification Actions**: Tapping buttons on notifications (add note, switch account, approve/skip subscription, discard, save duplicate) now finishes saving reliably in the background.
+- **Auto-Backup Cleanup**: If an automatic backup fails or is cancelled, any empty or partial file is deleted right away. Backup filenames now always use a consistent date format.
+- **Keyboard Flash**: Bottom sheets no longer flash the keyboard when opened.
+- **Insights Arrange Sheet**: The Insights arrange sheet now opens fully expanded.
+- **Safer Split Expenses**: Updating or restoring a transaction no longer risks wiping its linked split expenses.
+
+### Improved
+- **Security & Stability**: Tightened keystore key creation, backup password cleanup, backup iteration safety cap, and Google Play billing connection handling.
+- **Cleanup**: Removed the old `androidx-security-crypto` migration code, unused legacy license WorkManager cancellations, and kept haptic references leak-free.
+
+---
+
 ## [6.7.0]
 
 ### New & Improved
