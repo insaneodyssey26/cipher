@@ -20,7 +20,7 @@ class BackupCrypto @Inject constructor() {
         const val HEADER_V2 = "CIPHER_VAULT_V2"
         const val LEGACY_KDF_ITERATIONS = 65536
         const val CURRENT_KDF_ITERATIONS = 600000
-        const val MAX_KDF_ITERATIONS = 5_000_000
+        const val MAX_KDF_ITERATIONS = 2_000_000
         private const val SALT_SIZE = 16
         private const val IV_SIZE = 12
         private const val ITERATIONS_FIELD_SIZE = 4
@@ -87,7 +87,16 @@ class BackupCrypto @Inject constructor() {
     private fun deriveKey(password: CharArray, salt: ByteArray, iterations: Int): SecretKeySpec {
         val factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
         val spec = PBEKeySpec(password, salt, iterations, 256)
-        val tmp = factory.generateSecret(spec)
-        return SecretKeySpec(tmp.encoded, "AES")
+        return try {
+            val tmp = factory.generateSecret(spec)
+            val keyBytes = tmp.encoded
+            try {
+                SecretKeySpec(keyBytes, "AES")
+            } finally {
+                keyBytes.fill(0)
+            }
+        } finally {
+            spec.clearPassword()
+        }
     }
 }

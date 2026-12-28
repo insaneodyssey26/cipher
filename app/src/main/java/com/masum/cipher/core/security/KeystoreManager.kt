@@ -6,7 +6,9 @@ import android.security.keystore.KeyProperties
 import android.security.keystore.StrongBoxUnavailableException
 import android.util.Base64
 import java.security.KeyStore
+import java.security.KeyStoreException
 import java.security.MessageDigest
+import java.security.ProviderException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.Mac
@@ -26,6 +28,8 @@ class KeystoreManager @Inject constructor() {
         private const val IV_SEPARATOR = "]"
         private const val HMAC_ALGORITHM = "HmacSHA256"
     }
+
+    private val keyLock = Any()
 
     private val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply {
         load(null)
@@ -54,29 +58,31 @@ class KeystoreManager @Inject constructor() {
                 keyGenerator.generateKey()
                 return
             } catch (_: StrongBoxUnavailableException) {
+            } catch (_: ProviderException) {
+            } catch (_: KeyStoreException) {
             }
         }
         keyGenerator.init(buildKeyGenParameterSpec(strongBox = false))
         keyGenerator.generateKey()
     }
 
-    private fun getSecretKey(): SecretKey {
+    private fun getSecretKey(): SecretKey = synchronized(keyLock) {
         if (!keyStore.containsAlias(ALIAS_AUTO_BACKUP)) {
             generateKey()
         }
-        return keyStore.getKey(ALIAS_AUTO_BACKUP, null) as SecretKey
+        keyStore.getKey(ALIAS_AUTO_BACKUP, null) as SecretKey
     }
 
     fun encrypt(textToEncrypt: String): String {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, getSecretKey())
-        
+
         val iv = cipher.iv
         val encryptedBytes = cipher.doFinal(textToEncrypt.toByteArray(Charsets.UTF_8))
-        
-        val ivString = Base64.encodeToString(iv, Base64.DEFAULT)
-        val encryptedString = Base64.encodeToString(encryptedBytes, Base64.DEFAULT)
-        
+
+        val ivString = Base64.encodeToString(iv, Base64.NO_WRAP)
+        val encryptedString = Base64.encodeToString(encryptedBytes, Base64.NO_WRAP)
+
         return "$ivString$IV_SEPARATOR$encryptedString"
     }
 
@@ -99,7 +105,7 @@ class KeystoreManager @Inject constructor() {
         }
     }
 
-    private fun getHmacSecretKey(): SecretKey {
+    private fun getHmacSecretKey(): SecretKey = synchronized(keyLock) {
         if (!keyStore.containsAlias(ALIAS_ENTITLEMENT_HMAC)) {
             val keyGenerator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_HMAC_SHA256, ANDROID_KEYSTORE)
             val builder = KeyGenParameterSpec.Builder(
@@ -111,15 +117,19 @@ class KeystoreManager @Inject constructor() {
                     builder.setIsStrongBoxBacked(true)
                     keyGenerator.init(builder.build())
                     keyGenerator.generateKey()
-                    return keyStore.getKey(ALIAS_ENTITLEMENT_HMAC, null) as SecretKey
+                    return@synchronized keyStore.getKey(ALIAS_ENTITLEMENT_HMAC, null) as SecretKey
                 } catch (_: StrongBoxUnavailableException) {
+                    builder.setIsStrongBoxBacked(false)
+                } catch (_: ProviderException) {
+                    builder.setIsStrongBoxBacked(false)
+                } catch (_: KeyStoreException) {
                     builder.setIsStrongBoxBacked(false)
                 }
             }
             keyGenerator.init(builder.build())
             keyGenerator.generateKey()
         }
-        return keyStore.getKey(ALIAS_ENTITLEMENT_HMAC, null) as SecretKey
+        keyStore.getKey(ALIAS_ENTITLEMENT_HMAC, null) as SecretKey
     }
 
     fun generateEntitlementHmac(payload: String): String {

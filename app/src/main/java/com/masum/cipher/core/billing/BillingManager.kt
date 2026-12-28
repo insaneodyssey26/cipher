@@ -33,6 +33,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -93,25 +95,27 @@ class BillingManager @Inject constructor(
         }
     }
 
-    private suspend fun ensureConnected(): Boolean = suspendCancellableCoroutine { continuation ->
+    private val connectionMutex = Mutex()
+
+    private suspend fun ensureConnected(): Boolean = connectionMutex.withLock {
         if (billingClient.isReady) {
-            continuation.resume(true)
-            return@suspendCancellableCoroutine
+            return@withLock true
         }
-
-        billingClient.startConnection(object : BillingClientStateListener {
-            override fun onBillingSetupFinished(billingResult: BillingResult) {
-                if (continuation.isActive) {
-                    continuation.resume(billingResult.responseCode == BillingClient.BillingResponseCode.OK)
+        suspendCancellableCoroutine { continuation ->
+            billingClient.startConnection(object : BillingClientStateListener {
+                override fun onBillingSetupFinished(billingResult: BillingResult) {
+                    if (continuation.isActive) {
+                        continuation.resume(billingResult.responseCode == BillingClient.BillingResponseCode.OK)
+                    }
                 }
-            }
 
-            override fun onBillingServiceDisconnected() {
-                if (continuation.isActive) {
-                    continuation.resume(false)
+                override fun onBillingServiceDisconnected() {
+                    if (continuation.isActive) {
+                        continuation.resume(false)
+                    }
                 }
-            }
-        })
+            })
+        }
     }
 
     suspend fun queryAvailableProducts() = withContext(Dispatchers.IO) {

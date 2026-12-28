@@ -20,6 +20,8 @@ class SecurityManager @Inject constructor(
     private val keystoreManager: KeystoreManager
 ) {
 
+    private val passphraseLock = Any()
+
     private fun getStandardSharedPreferences(): SharedPreferences {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     }
@@ -42,31 +44,31 @@ class SecurityManager @Inject constructor(
         }
     }
 
-    fun getDatabasePassphrase(): ByteArray {
+    fun getDatabasePassphrase(): ByteArray = synchronized(passphraseLock) {
         val sharedPrefs = getStandardSharedPreferences()
         val encryptedPassphraseHex = sharedPrefs.getString(KEY_DB_PASSPHRASE_V2, null)
 
         if (encryptedPassphraseHex != null) {
             val decryptedBase64 = keystoreManager.decrypt(encryptedPassphraseHex)
                 ?: throw DatabaseKeyUnavailableException()
-            return decodePassphrase(decryptedBase64)
+            return@synchronized decodePassphrase(decryptedBase64)
         }
 
         val legacyPrefs = getLegacyEncryptedSharedPreferences()
         val legacyPassphrase = legacyPrefs?.getString(LEGACY_KEY_DB_PASSPHRASE, null)
-        
+
         if (legacyPassphrase != null) {
             val encryptedHex = keystoreManager.encrypt(legacyPassphrase)
             sharedPrefs.edit {
                 putString(KEY_DB_PASSPHRASE_V2, encryptedHex)
             }
-                
+
             legacyPrefs.edit { clear() }
-            
-            return decodePassphrase(legacyPassphrase)
+
+            return@synchronized decodePassphrase(legacyPassphrase)
         }
 
-        return generateAndSaveNewPassphrase(sharedPrefs)
+        generateAndSaveNewPassphrase(sharedPrefs)
     }
 
     fun isDatabaseKeyUnavailable(): Boolean {
