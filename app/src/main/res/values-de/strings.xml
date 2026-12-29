@@ -682,6 +682,10 @@
     <string name="notify_update_available_title">Neues Update verfügbar</string>
     <string name="show_backup_password_prompt">Bestätige deine Identität, um das gespeicherte Backup-Passwort anzuzeigen</string>
     <string name="show_backup_password_title">Backup-Passwort anzeigen</string>
+    <string name="whats_new_v671_reliability_title">Zuverlässigere Updates</string>
+    <string name="whats_new_v671_reliability_desc">Benachrichtigungsbuttons, automatische Backups und geteilte Ausgaben werden jetzt zuverlässiger gespeichert. Fehlgeschlagene Backups hinterlassen keine defekten Dateien.</string>
+    <string name="whats_new_v671_fixes_title">Fehlerbehebungen</string>
+    <string name="whats_new_v671_fixes_desc">Ein Fehler wurde behoben, bei dem ein Datum in einer Bank-SMS als Betrag gelesen wurde. Lange Bank-SMS bleiben vollständig, das Tastaturflackern bei Sheets ist weg und das Insights-Anordnen-Sheet öffnet sich vollständig.</string>
     <string name="whats_new_v670_splits_title">Geteilte Ausgaben neu</string>
     <string name="whats_new_v670_splits_desc">Übersichtlichere Karten und Eingabe, plus Kategorie, Konto und Notiz für geteilte Ausgaben.</string>
     <string name="whats_new_v670_fixes_title">Feinschliff &amp; Fixes</string>

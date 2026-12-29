@@ -679,6 +679,10 @@
     <string name="notify_update_available_title">Nouvelle mise à jour disponible</string>
     <string name="show_backup_password_prompt">Confirmez votre identité pour afficher le mot de passe de sauvegarde enregistré</string>
     <string name="show_backup_password_title">Afficher le mot de passe de sauvegarde</string>
+    <string name="whats_new_v671_reliability_title">Mises à jour plus fiables</string>
+    <string name="whats_new_v671_reliability_desc">Les boutons de notification, les sauvegardes automatiques et les dépenses partagées sont enregistrés de manière plus fiable, sans fichier cassé en cas d\'échec.</string>
+    <string name="whats_new_v671_fixes_title">Corrections</string>
+    <string name="whats_new_v671_fixes_desc">Correction d\'un bug où une date dans un SMS bancaire était lue comme montant, les longs SMS bancaires restent complets, le clavier ne clignote plus et le panneau d\'organisation des Insights s\'ouvre entièrement.</string>
     <string name="whats_new_v670_splits_title">Dépenses partagées améliorées</string>
     <string name="whats_new_v670_splits_desc">Cartes et feuille plus épurées, avec choix de catégorie, de compte et ajout de note.</string>
     <string name="whats_new_v670_fixes_title">Finitions et correctifs</string>

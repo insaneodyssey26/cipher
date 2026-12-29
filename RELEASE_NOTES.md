@@ -8,6 +8,7 @@
 - **Keyboard Flash**: Bottom sheets no longer flash the keyboard when opened.
 - **Insights Arrange Sheet**: The Insights arrange sheet now opens fully expanded.
 - **Safer Split Expenses**: Updating or restoring a transaction no longer risks wiping its linked split expenses.
+- **NEFT & Long Bank SMS**: Fixed an issue where a date year (like `2026`) in NEFT/RTGS/IMPS alerts could be read as the amount instead of the real value, and joined multi-part SMS messages so long bank alerts aren't cut off at 160 characters.
 
 ### Improved
 - **Security & Stability**: Tightened keystore key creation, backup password cleanup, backup iteration safety cap, and Google Play billing connection handling.

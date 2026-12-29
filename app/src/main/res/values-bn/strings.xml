@@ -690,6 +690,10 @@
     <string name="notify_update_available_title">নতুন আপডেট উপলব্ধ</string>
     <string name="show_backup_password_prompt">সংরক্ষিত ব্যাকআপ পাসওয়ার্ড দেখতে আপনার পরিচয় নিশ্চিত করুন</string>
     <string name="show_backup_password_title">ব্যাকআপ পাসওয়ার্ড দেখুন</string>
+    <string name="whats_new_v671_reliability_title">আরও নির্ভরযোগ্য আপডেট</string>
+    <string name="whats_new_v671_reliability_desc">নোটিফিকেশন বোতাম, অটো-ব্যাকআপ এবং স্প্লিট খরচ এখন আরও নির্ভরযোগ্যভাবে সেভ হয়, আর ব্যাকআপ ব্যর্থ হলে ভাঙা ফাইল জমা থাকে না।</string>
+    <string name="whats_new_v671_fixes_title">সমাধান</string>
+    <string name="whats_new_v671_fixes_desc">ব্যাংক SMS-এর তারিখ ভুল করে পরিমাণ হিসেবে ধরার বাগ ঠিক করা হয়েছে, লম্বা ব্যাংক SMS পুরো রাখা হয়েছে, শিটে কীবোর্ড ফ্ল্যাশ করা ঠিক হয়েছে এবং ইনসাইটস অ্যারেঞ্জ শিট পুরো খোলে।</string>
     <string name="whats_new_v670_splits_title">স্প্লিট এক্সপেন্স রিফ্রেশ</string>
     <string name="whats_new_v670_splits_desc">আরও পরিষ্কার স্প্লিট কার্ড ও শিট, এবং এখন ক্যাটাগরি, অ্যাকাউন্ট ও নোট যোগ করা যাবে।</string>
     <string name="whats_new_v670_fixes_title">পলিশ ও ফিক্স</string>

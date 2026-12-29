@@ -689,6 +689,10 @@
     <string name="notify_update_available_title">नया अपडेट उपलब्ध है</string>
     <string name="show_backup_password_prompt">सहेजा गया बैकअप पासवर्ड देखने के लिए अपनी पहचान की पुष्टि करें</string>
     <string name="show_backup_password_title">बैकअप पासवर्ड दिखाएँ</string>
+    <string name="whats_new_v671_reliability_title">और भरोसेमंद अपडेट</string>
+    <string name="whats_new_v671_reliability_desc">नोटिफिकेशन बटन, ऑटो-बैकअप और स्प्लिट खर्च अब ज़्यादा भरोसेमंद तरीके से सेव होते हैं, और बैकअप फेल होने पर खराब फ़ाइल नहीं बचती।</string>
+    <string name="whats_new_v671_fixes_title">सुधार और फिक्स</string>
+    <string name="whats_new_v671_fixes_desc">बैंक SMS में तारीख को राशि समझने का बग ठीक किया गया, लंबे बैंक SMS पूरे सेव होते हैं, शीट खुलते समय कीबोर्ड फ्लैश नहीं होता और इनसाइट्स अरेंज शीट पूरी खुलती है।</string>
     <string name="whats_new_v670_splits_title">स्प्लिट खर्च नया डिज़ाइन</string>
     <string name="whats_new_v670_splits_desc">साफ़-सुथरे स्प्लिट कार्ड और शीट, साथ ही अब कैटेगरी, अकाउंट और नोट जोड़ने की सुविधा।</string>
     <string name="whats_new_v670_fixes_title">पॉलिश और सुधार</string>

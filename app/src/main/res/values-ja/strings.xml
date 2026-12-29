@@ -681,6 +681,10 @@
     <string name="notify_update_available_title">新しいアップデートがあります</string>
     <string name="show_backup_password_prompt">保存されているバックアップのパスワードを表示するには、本人確認を行ってください</string>
     <string name="show_backup_password_title">バックアップのパスワードを表示</string>
+    <string name="whats_new_v671_reliability_title">信頼性の向上</string>
+    <string name="whats_new_v671_reliability_desc">通知ボタン、自動バックアップ、割り勘の保存がより確実になり、失敗時に壊れたバックアップファイルが残らなくなりました。</string>
+    <string name="whats_new_v671_fixes_title">修正</string>
+    <string name="whats_new_v671_fixes_desc">銀行SMSの日付が金額として誤認識される不具合を修正し、長いSMSを完全に保存できるようにしました。シート表示時のキーボードのちらつきとInsights並び替えシートの表示も修正しました。</string>
     <string name="whats_new_v670_splits_title">割り勘の刷新</string>
     <string name="whats_new_v670_splits_desc">カードとシートがすっきりし、カテゴリ・口座の選択やメモの追加ができるようになりました。</string>
     <string name="whats_new_v670_fixes_title">改善と修正</string>

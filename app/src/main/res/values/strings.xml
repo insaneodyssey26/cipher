@@ -393,7 +393,7 @@
     <string name="whats_new_v671_reliability_title">More Reliable Updates</string>
     <string name="whats_new_v671_reliability_desc">Notification buttons, auto-backups, and split expenses are now saved more reliably, with no leftover broken backup files if a backup fails.</string>
     <string name="whats_new_v671_fixes_title">Fixes</string>
-    <string name="whats_new_v671_fixes_desc">Fixed the keyboard flashing on sheets, made the Insights arrange sheet open fully, and tightened security and billing stability.</string>
+    <string name="whats_new_v671_fixes_desc">Fixed a bug where a date in a bank SMS could be read as the amount, kept long bank SMS messages complete, fixed the keyboard flashing on sheets, and made the Insights arrange sheet open fully.</string>
     <string name="whats_new_v670_splits_title">Split Expenses Refresh</string>
     <string name="whats_new_v670_splits_desc">Cleaner split cards and sheet, plus you can now pick a category, choose an account, and add a quick note.</string>
     <string name="whats_new_v670_fixes_title">Polish &amp; Fixes</string>

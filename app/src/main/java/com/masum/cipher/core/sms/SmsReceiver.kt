@@ -41,8 +41,10 @@ class SmsReceiver : BroadcastReceiver() {
             scope.launch {
                 try {
                     val settings = userPreferences.settingsFlow.first()
-                    for (sms in messages) {
-                        val body = sms.displayMessageBody
+                    val groupedMessages = messages.groupBy { it.displayOriginatingAddress.orEmpty() }
+                    for ((_, parts) in groupedMessages) {
+                        val body = parts.joinToString("") { it.displayMessageBody.orEmpty() }
+                        val timestampMillis = parts.first().timestampMillis
                         val parsed = smsParser.parse(body, settings.currencyCode)
 
                         if (parsed != null) {
@@ -52,7 +54,7 @@ class SmsReceiver : BroadcastReceiver() {
                                     amount = parsed.amount,
                                     merchant = parsed.merchant,
                                     currency = parsed.currency,
-                                    timestamp = resolveTransactionTimestamp(sms.timestampMillis, System.currentTimeMillis()),
+                                    timestamp = resolveTransactionTimestamp(timestampMillis, System.currentTimeMillis()),
                                     category = "",
                                     rawSms = body,
                                     isIncome = parsed.isIncome

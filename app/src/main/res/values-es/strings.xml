@@ -682,6 +682,10 @@
     <string name="notify_update_available_title">Nueva actualización disponible</string>
     <string name="show_backup_password_prompt">Confirma que eres tú para ver la contraseña de copia guardada</string>
     <string name="show_backup_password_title">Mostrar contraseña de copia</string>
+    <string name="whats_new_v671_reliability_title">Actualizaciones más fiables</string>
+    <string name="whats_new_v671_reliability_desc">Los botones de notificación, las copias automáticas y los gastos compartidos se guardan de forma más fiable, sin dejar archivos dañados si falla una copia.</string>
+    <string name="whats_new_v671_fixes_title">Correcciones</string>
+    <string name="whats_new_v671_fixes_desc">Se corrigió un error donde una fecha en un SMS bancario se leía como el monto, los SMS largos se guardan completos, ya no parpadea el teclado y el panel para ordenar Insights se abre completo.</string>
     <string name="whats_new_v670_splits_title">Gastos compartidos renovados</string>
     <string name="whats_new_v670_splits_desc">Tarjetas y hoja más limpias, además de poder elegir categoría, cuenta y añadir una nota.</string>
     <string name="whats_new_v670_fixes_title">Mejoras y correcciones</string>

@@ -683,6 +683,10 @@
     <string name="notify_update_available_title">Dostępna nowa aktualizacja</string>
     <string name="show_backup_password_prompt">Potwierdź swoją tożsamość, aby wyświetlić zapisane hasło kopii zapasowej</string>
     <string name="show_backup_password_title">Pokaż hasło kopii zapasowej</string>
+    <string name="whats_new_v671_reliability_title">Bardziej niezawodne zapisy</string>
+    <string name="whats_new_v671_reliability_desc">Przyciski powiadomień, automatyczne kopie zapasowe i podziały wydatków zapisują się teraz pewniej, a nieudane kopie nie zostawiają uszkodzonych plików.</string>
+    <string name="whats_new_v671_fixes_title">Poprawki</string>
+    <string name="whats_new_v671_fixes_desc">Naprawiono błąd odczytywania daty z SMS-a bankowego jako kwoty, długie SMS-y zapisują się w całości, klawiatura nie miga przy otwieraniu arkuszy, a panel układania Insights otwiera się w pełni.</string>
     <string name="whats_new_v670_splits_title">Odświeżone podziały</string>
     <string name="whats_new_v670_splits_desc">Czytelniejsze karty i arkusz podziału oraz możliwość wyboru kategorii, konta i dodania notatki.</string>
     <string name="whats_new_v670_fixes_title">Poprawki i szlify</string>
