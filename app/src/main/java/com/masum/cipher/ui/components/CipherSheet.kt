@@ -42,7 +42,7 @@ fun CipherSheet(
     containerColor: Color = Color.Unspecified,
     tint: Color = Color.Unspecified,
     tintAlpha: Float = 0.22f,
-    disableImeFocus: Boolean = true,
+    disableImeFocus: Boolean = false,
     contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.modalWindowInsets },
     content: @Composable ColumnScope.() -> Unit
 ) {

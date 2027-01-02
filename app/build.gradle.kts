@@ -35,8 +35,8 @@ android {
         applicationId = "com.masum.cipher"
         minSdk = 26
         targetSdk = 37
-        versionCode = 69
-        versionName = "6.7.1"
+        versionCode = 70
+        versionName = "6.7.2"
         androidResources {
             localeFilters += listOf("en", "hi", "bn", "es", "fr", "de", "ja", "pl")
         }
